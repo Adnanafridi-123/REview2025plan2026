@@ -1,10 +1,10 @@
-import 'dart:isolate';
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:android_alarm_manager_plus/android_alarm_manager_plus.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz_data;
+import '../models/goal.dart';
+import '../models/habit.dart';
 
 /// Comprehensive Alarm Service for Plan 2026
 /// Uses android_alarm_manager_plus for exact alarms that work even when app is closed
@@ -16,9 +16,6 @@ class AlarmService {
 
   final FlutterLocalNotificationsPlugin _notifications = FlutterLocalNotificationsPlugin();
   bool _isInitialized = false;
-  
-  // Port for background communication
-  static const String _isolateName = 'alarm_isolate';
 
   // Notification Channels
   static const String _goalChannel = 'goal_alarms';
@@ -32,7 +29,9 @@ class AlarmService {
   Future<void> initialize() async {
     if (_isInitialized) return;
 
+    // Initialize timezones and set local timezone
     tz_data.initializeTimeZones();
+    _setLocalTimezone();
 
     // Initialize Android Alarm Manager for exact alarms
     await AndroidAlarmManager.initialize();
@@ -57,29 +56,82 @@ class AlarmService {
     await _createNotificationChannels();
     await requestPermissions();
     
-    // Register port for isolate communication
-    final port = ReceivePort();
-    IsolateNameServer.registerPortWithName(port.sendPort, _isolateName);
-    port.listen((_) async => await _showScheduledNotification(_));
-    
     _isInitialized = true;
-    debugPrint('✅ AlarmService initialized with AndroidAlarmManager');
+    debugPrint('✅ AlarmService initialized successfully');
+  }
+  
+  /// Set the local timezone based on device timezone offset
+  void _setLocalTimezone() {
+    try {
+      final now = DateTime.now();
+      final offset = now.timeZoneOffset;
+      
+      // Find a timezone that matches the current offset
+      String tzName = 'Asia/Karachi'; // Default for Pakistan (UTC+5)
+      
+      // Common timezone mappings based on offset
+      final offsetHours = offset.inHours;
+      final offsetMinutes = offset.inMinutes % 60;
+      
+      if (offsetHours == 5 && offsetMinutes == 0) {
+        tzName = 'Asia/Karachi';
+      } else if (offsetHours == 5 && offsetMinutes == 30) {
+        tzName = 'Asia/Kolkata';
+      } else if (offsetHours == 0) {
+        tzName = 'UTC';
+      } else if (offsetHours == -5) {
+        tzName = 'America/New_York';
+      } else if (offsetHours == -8) {
+        tzName = 'America/Los_Angeles';
+      } else if (offsetHours == 1) {
+        tzName = 'Europe/Paris';
+      } else if (offsetHours == 3) {
+        tzName = 'Europe/Moscow';
+      } else if (offsetHours == 8) {
+        tzName = 'Asia/Singapore';
+      } else if (offsetHours == 9) {
+        tzName = 'Asia/Tokyo';
+      }
+      
+      tz.setLocalLocation(tz.getLocation(tzName));
+      debugPrint('🕐 Timezone set to: $tzName (offset: ${offset.inHours}h ${offset.inMinutes % 60}m)');
+    } catch (e) {
+      // Fallback to UTC if timezone detection fails
+      tz.setLocalLocation(tz.getLocation('UTC'));
+      debugPrint('⚠️ Timezone fallback to UTC: $e');
+    }
   }
   
   /// Background callback for alarm manager - MUST be top-level or static
   @pragma('vm:entry-point')
   static Future<void> alarmCallback(int id) async {
     debugPrint('🔔 Alarm fired! ID: $id');
-    
-    // Send message to main isolate to show notification
-    final send = IsolateNameServer.lookupPortByName(_isolateName);
-    send?.send(id);
   }
   
-  /// Show notification when alarm fires
-  Future<void> _showScheduledNotification(dynamic alarmId) async {
-    debugPrint('📣 Showing notification for alarm: $alarmId');
-    // This will be handled by the specific notification methods
+  /// Test notification - shows immediately to verify notifications work
+  Future<void> testNotification() async {
+    await _notifications.show(
+      0,
+      '🔔 Test Notification',
+      'Notifications are working! You will receive reminders at scheduled times.',
+      const NotificationDetails(
+        android: AndroidNotificationDetails(
+          'test_channel',
+          'Test Notifications',
+          channelDescription: 'Test notification channel',
+          importance: Importance.high,
+          priority: Priority.high,
+          playSound: true,
+          enableVibration: true,
+        ),
+        iOS: DarwinNotificationDetails(
+          presentAlert: true,
+          presentBadge: true,
+          presentSound: true,
+        ),
+      ),
+    );
+    debugPrint('✅ Test notification sent');
   }
 
   Future<void> _createNotificationChannels() async {
@@ -973,5 +1025,64 @@ class AlarmService {
       await cancelExactAlarm(5000 + i);
     }
     debugPrint('❌ All water reminders cancelled');
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // RESCHEDULE ALL NOTIFICATIONS ON APP START
+  // ═══════════════════════════════════════════════════════════════════════════
+
+  /// Reschedule all notifications for goals and habits on app startup
+  /// This ensures notifications work even after app restart or device reboot
+  Future<void> rescheduleAllNotifications({
+    required List<Goal> goals,
+    required List<Habit> habits,
+  }) async {
+    debugPrint('🔄 Rescheduling all notifications...');
+    
+    int goalCount = 0;
+    int habitCount = 0;
+
+    // Reschedule goal reminders
+    for (final goal in goals) {
+      if (goal.reminderEnabled && goal.reminderTime != null && !goal.isCompleted) {
+        final time = parseTimeString(goal.reminderTime);
+        if (time != null) {
+          await scheduleGoalReminder(
+            goalId: goal.id,
+            goalName: goal.name,
+            category: goal.category,
+            time: time,
+            deadline: goal.deadline,
+          );
+          
+          // Also reschedule deadline alerts
+          await scheduleDeadlineAlert(
+            goalId: goal.id,
+            goalName: goal.name,
+            deadline: goal.deadline,
+          );
+          goalCount++;
+        }
+      }
+    }
+
+    // Reschedule habit reminders
+    for (final habit in habits) {
+      if (habit.reminderTime != null && habit.reminderTime!.isNotEmpty) {
+        final time = parseTimeString(habit.reminderTime);
+        if (time != null) {
+          await scheduleHabitReminder(
+            habitId: habit.id,
+            habitName: habit.name,
+            category: habit.category,
+            time: time,
+            currentStreak: habit.currentStreak,
+          );
+          habitCount++;
+        }
+      }
+    }
+
+    debugPrint('✅ Rescheduled $goalCount goal reminders and $habitCount habit reminders');
   }
 }

@@ -7,6 +7,7 @@ import '../models/media_item.dart';
 import '../services/storage_service.dart';
 import '../services/media_service.dart';
 import '../services/home_widget_service.dart';
+import '../services/notification_helper.dart';
 
 class AppProvider extends ChangeNotifier {
   final _uuid = const Uuid();
@@ -115,8 +116,8 @@ class AppProvider extends ChangeNotifier {
     notifyListeners();
   }
   
-  // Goal operations
-  Future<void> addGoal({
+  // Goal operations - returns the created goal ID for notification scheduling
+  Future<String> addGoal({
     required String name,
     required String category,
     String description = '',
@@ -126,8 +127,9 @@ class AppProvider extends ChangeNotifier {
     String? reminderTime,
     bool reminderEnabled = false,
   }) async {
+    final goalId = _uuid.v4();
     final goal = Goal(
-      id: _uuid.v4(),
+      id: goalId,
       name: name,
       category: category,
       description: description,
@@ -143,6 +145,7 @@ class AppProvider extends ChangeNotifier {
     _badges = StorageService.getAllBadges();
     _progress = StorageService.getUserProgress();
     notifyListeners();
+    return goalId;
   }
   
   Future<void> updateGoal(Goal goal) async {
@@ -249,20 +252,24 @@ class AppProvider extends ChangeNotifier {
   }
   
   Future<void> deleteGoal(String id) async {
+    // Cancel any scheduled notifications for this goal
+    await NotificationHelper().cancelByStringId(id);
+    
     await StorageService.deleteGoal(id);
     _goals = StorageService.getAllGoals();
     notifyListeners();
   }
   
-  // Habit operations
-  Future<void> addHabit({
+  // Habit operations - returns the created habit ID for notification scheduling
+  Future<String> addHabit({
     required String name,
     String frequency = 'Daily',
     String? reminderTime,
     String category = 'Personal',
   }) async {
+    final habitId = _uuid.v4();
     final habit = Habit(
-      id: _uuid.v4(),
+      id: habitId,
       name: name,
       frequency: frequency,
       reminderTime: reminderTime,
@@ -274,6 +281,7 @@ class AppProvider extends ChangeNotifier {
     _badges = StorageService.getAllBadges();
     _progress = StorageService.getUserProgress();
     notifyListeners();
+    return habitId;
   }
   
   Future<void> toggleHabitCompletion(String habitId) async {
@@ -299,6 +307,9 @@ class AppProvider extends ChangeNotifier {
   }
   
   Future<void> deleteHabit(String id) async {
+    // Cancel any scheduled notifications for this habit
+    await NotificationHelper().cancelByStringId(id);
+    
     await StorageService.deleteHabit(id);
     _habits = StorageService.getAllHabits();
     notifyListeners();
@@ -338,6 +349,9 @@ class AppProvider extends ChangeNotifier {
   
   /// Clear ALL data and reset app to fresh state
   Future<void> clearAllData() async {
+    // Cancel all scheduled notifications
+    await NotificationHelper().cancelAll();
+    
     await StorageService.clearAllData();
     await MediaService.clearAllMedia();
     

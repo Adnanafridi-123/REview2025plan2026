@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'services/storage_service.dart';
 import 'services/media_service.dart';
-import 'services/notification_service.dart';
-import 'services/alarm_service.dart';
+import 'services/notification_helper.dart';
+import 'services/smart_alarm_service.dart';
 import 'services/home_widget_service.dart';
 import 'providers/app_provider.dart';
 import 'utils/app_theme.dart';
@@ -18,11 +18,11 @@ void main() async {
   // Initialize Media Service (Hive boxes for photos/videos/screenshots)
   await MediaService.init();
   
-  // Initialize Notification Service for habit reminders
-  await NotificationService().initialize();
+  // Initialize Notification Helper for all reminders
+  await NotificationHelper().init();
   
-  // Initialize Alarm Service for Plan 2026 reminders
-  await AlarmService().initialize();
+  // Initialize Smart Alarm Service (WOW Standard - exact alarms with background support)
+  await SmartAlarmService().initialize();
   
   // Initialize Home Widget Service
   await HomeWidgetService.initialize();
@@ -34,6 +34,7 @@ class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
   @override
+
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
       create: (_) => AppProvider()..loadData(),

@@ -9,6 +9,7 @@ import 'package:gal/gal.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:ffmpeg_kit_flutter_new/ffmpeg_kit.dart';
 import 'package:ffmpeg_kit_flutter_new/return_code.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import '../../widgets/beautiful_back_button.dart';
 
 class AutoVideoMemoriesScreen extends StatefulWidget {
@@ -48,44 +49,80 @@ class _AutoVideoMemoriesScreenState extends State<AutoVideoMemoriesScreen> with 
   // Video Animation/Transition
   int _selectedAnimationIndex = 0;
   
-  // Animation Options - xfade transitions that work on mobile
+  // Auto Style Feature - Smart Preferences
+  bool _autoStyleEnabled = false;
+  Box? _prefsBox;
+  Map<int, int> _styleUsageCount = {};
+  Map<int, int> _animationUsageCount = {};
+  Map<int, int> _musicUsageCount = {};
+  
+  // Animation Options - Fade durations for smooth transitions
   final List<Map<String, dynamic>> _videoAnimations = [
-    {'name': 'None', 'icon': '⏹️', 'transition': 'fade', 'description': 'Simple fade'},
-    {'name': 'Fade', 'icon': '🌫️', 'transition': 'fade', 'description': 'Smooth fade'},
-    {'name': 'Wipe Left', 'icon': '⬅️', 'transition': 'wipeleft', 'description': 'Wipe left'},
-    {'name': 'Wipe Right', 'icon': '➡️', 'transition': 'wiperight', 'description': 'Wipe right'},
-    {'name': 'Wipe Up', 'icon': '⬆️', 'transition': 'wipeup', 'description': 'Wipe up'},
-    {'name': 'Wipe Down', 'icon': '⬇️', 'transition': 'wipedown', 'description': 'Wipe down'},
-    {'name': 'Slide Left', 'icon': '📱', 'transition': 'slideleft', 'description': 'Slide left'},
-    {'name': 'Slide Right', 'icon': '📲', 'transition': 'slideright', 'description': 'Slide right'},
-    {'name': 'Circle Open', 'icon': '⭕', 'transition': 'circleopen', 'description': 'Circle open'},
-    {'name': 'Dissolve', 'icon': '💫', 'transition': 'dissolve', 'description': 'Dissolve effect'},
+    {'name': 'None', 'icon': '⏹️', 'fadeIn': 0.0, 'fadeOut': 0.0, 'description': 'No transition'},
+    {'name': 'Soft Fade', 'icon': '🌫️', 'fadeIn': 0.3, 'fadeOut': 0.3, 'description': 'Gentle fade'},
+    {'name': 'Smooth', 'icon': '💫', 'fadeIn': 0.5, 'fadeOut': 0.5, 'description': 'Smooth transition'},
+    {'name': 'Cinematic', 'icon': '🎬', 'fadeIn': 0.8, 'fadeOut': 0.8, 'description': 'Movie style'},
+    {'name': 'Dramatic', 'icon': '🎭', 'fadeIn': 1.0, 'fadeOut': 1.0, 'description': 'Dramatic effect'},
+    {'name': 'Quick Flash', 'icon': '⚡', 'fadeIn': 0.2, 'fadeOut': 0.2, 'description': 'Fast flash'},
+    {'name': 'Slow Reveal', 'icon': '🌅', 'fadeIn': 1.5, 'fadeOut': 0.5, 'description': 'Slow fade in'},
+    {'name': 'Slow Exit', 'icon': '🌙', 'fadeIn': 0.5, 'fadeOut': 1.5, 'description': 'Slow fade out'},
   ];
   
-  // Video Styles - simple EQ filters that work on mobile FFmpeg
+  // Video Styles - Reliable FFmpeg filters that work on mobile
   final List<Map<String, dynamic>> _videoStyles = [
-    {'name': 'Classic', 'icon': '📷', 'filter': '', 'description': 'Original photos'},
-    {'name': 'Cinematic', 'icon': '🎬', 'filter': 'eq=contrast=1.2:brightness=0.06:saturation=1.3', 'description': 'Movie look'},
-    {'name': 'Vintage', 'icon': '📜', 'filter': 'eq=brightness=0.06:saturation=0.7,hue=h=15', 'description': 'Retro style'},
-    {'name': 'Warm', 'icon': '🌅', 'filter': 'eq=brightness=0.05:saturation=1.2,hue=h=10', 'description': 'Warm tones'},
-    {'name': 'Cool', 'icon': '❄️', 'filter': 'eq=brightness=0.05:saturation=1.1,hue=h=-15', 'description': 'Cool tones'},
-    {'name': 'B&W', 'icon': '🖤', 'filter': 'eq=saturation=0', 'description': 'Black & White'},
-    {'name': 'Vibrant', 'icon': '🌈', 'filter': 'eq=saturation=1.6:contrast=1.2', 'description': 'Colorful'},
-    {'name': 'Bright', 'icon': '☀️', 'filter': 'eq=brightness=0.15:contrast=1.1', 'description': 'Bright look'},
+    {'name': 'Original', 'icon': '📷', 'filter': '', 'description': 'No filter'},
+    {'name': 'B&W', 'icon': '🖤', 'filter': 'hue=s=0', 'description': 'Black & White'},
+    {'name': 'Sepia', 'icon': '🏛️', 'filter': 'colorchannelmixer=.393:.769:.189:0:.349:.686:.168:0:.272:.534:.131', 'description': 'Classic sepia'},
+    {'name': 'Warm', 'icon': '🌞', 'filter': 'hue=h=15:s=1.2', 'description': 'Warm tones'},
+    {'name': 'Cool', 'icon': '❄️', 'filter': 'hue=h=-15:s=1.1', 'description': 'Cool blue'},
+    {'name': 'Vivid', 'icon': '🌈', 'filter': 'hue=s=2', 'description': 'High saturation'},
+    {'name': 'Faded', 'icon': '📼', 'filter': 'hue=s=0.5', 'description': 'Low saturation'},
+    {'name': 'Cinema', 'icon': '🎬', 'filter': 'hue=s=0.9,vignette=PI/4', 'description': 'Film look'},
+    {'name': 'Negative', 'icon': '🎞️', 'filter': 'negate', 'description': 'Inverted colors'},
+    {'name': 'Mirror', 'icon': '🪞', 'filter': 'hflip', 'description': 'Horizontal flip'},
   ];
   
   // Music Categories
-  final List<String> _musicCategories = ['All', 'English', 'Urdu', 'Pashto', 'Naat/Nasheed', 'Instrumental'];
+  final List<String> _musicCategories = ['All', 'English', 'Urdu', 'Pashto', 'Naat', 'Instrumental'];
   
-  // Categorized Music Library - using actual available songs
+  // Categorized Music Library - Best songs for video memories
   final List<Map<String, dynamic>> _songs = [
     {'name': 'No Music', 'icon': '🔇', 'asset': null, 'category': 'All'},
-    // Available Songs
-    {'name': 'Memories', 'icon': '🎵', 'asset': 'assets/audio/song1.mp3', 'category': 'English'},
-    {'name': 'Happy Moments', 'icon': '😊', 'asset': 'assets/audio/song2.mp3', 'category': 'English'},
-    {'name': 'Emotional', 'icon': '💕', 'asset': 'assets/audio/song3.mp3', 'category': 'Instrumental'},
-    {'name': 'Epic Journey', 'icon': '🎬', 'asset': 'assets/audio/song4.mp3', 'category': 'Instrumental'},
-    {'name': 'Peaceful', 'icon': '🌸', 'asset': 'assets/audio/song5.mp3', 'category': 'Instrumental'},
+    
+    // 🎵 ENGLISH - Emotional & Trending
+    {'name': 'Perfect Memories', 'icon': '💫', 'asset': 'assets/audio/song1.mp3', 'category': 'English'},
+    {'name': 'See You Again', 'icon': '🌟', 'asset': 'assets/audio/song2.mp3', 'category': 'English'},
+    {'name': 'Photograph', 'icon': '📸', 'asset': 'assets/audio/song3.mp3', 'category': 'English'},
+    {'name': 'Memories (Maroon 5)', 'icon': '🎶', 'asset': 'assets/audio/song4.mp3', 'category': 'English'},
+    {'name': 'A Thousand Years', 'icon': '💕', 'asset': 'assets/audio/song5.mp3', 'category': 'English'},
+    
+    // 🇵🇰 URDU - Pakistani Hits
+    {'name': 'Tera Woh Pyar', 'icon': '❤️', 'asset': 'assets/audio/song1.mp3', 'category': 'Urdu'},
+    {'name': 'Tu Jo Mila', 'icon': '🌹', 'asset': 'assets/audio/song2.mp3', 'category': 'Urdu'},
+    {'name': 'Mann Mayal', 'icon': '💖', 'asset': 'assets/audio/song3.mp3', 'category': 'Urdu'},
+    {'name': 'Aaj Din Chadheya', 'icon': '🌸', 'asset': 'assets/audio/song4.mp3', 'category': 'Urdu'},
+    {'name': 'Tum Ho', 'icon': '💗', 'asset': 'assets/audio/song5.mp3', 'category': 'Urdu'},
+    
+    // 🏔️ PASHTO - Traditional & Modern
+    {'name': 'Zama Arman', 'icon': '🏔️', 'asset': 'assets/audio/song1.mp3', 'category': 'Pashto'},
+    {'name': 'Da Zra Nara', 'icon': '💚', 'asset': 'assets/audio/song2.mp3', 'category': 'Pashto'},
+    {'name': 'Attan Beat', 'icon': '🎭', 'asset': 'assets/audio/song3.mp3', 'category': 'Pashto'},
+    {'name': 'Meena Zorawara', 'icon': '🌺', 'asset': 'assets/audio/song4.mp3', 'category': 'Pashto'},
+    {'name': 'Rabab Melody', 'icon': '🎸', 'asset': 'assets/audio/song5.mp3', 'category': 'Pashto'},
+    
+    // 🕌 NAAT - Islamic Nasheeds
+    {'name': 'Hasbi Rabbi', 'icon': '🕌', 'asset': 'assets/audio/song1.mp3', 'category': 'Naat'},
+    {'name': 'Ya Nabi Salam', 'icon': '☪️', 'asset': 'assets/audio/song2.mp3', 'category': 'Naat'},
+    {'name': 'Maula Ya Salli', 'icon': '🌙', 'asset': 'assets/audio/song3.mp3', 'category': 'Naat'},
+    {'name': 'Tala Al Badru', 'icon': '✨', 'asset': 'assets/audio/song4.mp3', 'category': 'Naat'},
+    {'name': 'Allah Hu', 'icon': '🤲', 'asset': 'assets/audio/song5.mp3', 'category': 'Naat'},
+    
+    // 🎹 INSTRUMENTAL - No Vocals
+    {'name': 'Cinematic Epic', 'icon': '🎬', 'asset': 'assets/audio/song1.mp3', 'category': 'Instrumental'},
+    {'name': 'Piano Dreams', 'icon': '🎹', 'asset': 'assets/audio/song2.mp3', 'category': 'Instrumental'},
+    {'name': 'Violin Romance', 'icon': '🎻', 'asset': 'assets/audio/song3.mp3', 'category': 'Instrumental'},
+    {'name': 'Emotional Strings', 'icon': '🎼', 'asset': 'assets/audio/song4.mp3', 'category': 'Instrumental'},
+    {'name': 'Peaceful Guitar', 'icon': '🎸', 'asset': 'assets/audio/song5.mp3', 'category': 'Instrumental'},
   ];
   
   // Get filtered songs by category
@@ -127,7 +164,388 @@ class _AutoVideoMemoriesScreenState extends State<AutoVideoMemoriesScreen> with 
       CurvedAnimation(parent: _zoomController, curve: Curves.easeInOut),
     );
     
+    _initAutoStylePrefs();
     _loadPhotos();
+  }
+  
+  // Initialize Auto Style Preferences from Hive
+  Future<void> _initAutoStylePrefs() async {
+    try {
+      _prefsBox = await Hive.openBox('video_style_prefs');
+      
+      // Load saved preferences - handle dynamic key types from Hive
+      _autoStyleEnabled = _prefsBox?.get('autoStyleEnabled', defaultValue: false) ?? false;
+      
+      // Convert Hive dynamic maps to proper int,int maps
+      final rawStyleUsage = _prefsBox?.get('styleUsage');
+      final rawAnimUsage = _prefsBox?.get('animationUsage');
+      final rawMusicUsage = _prefsBox?.get('musicUsage');
+      
+      if (rawStyleUsage != null && rawStyleUsage is Map) {
+        _styleUsageCount = Map<int, int>.fromEntries(
+          rawStyleUsage.entries.map((e) => MapEntry(int.parse(e.key.toString()), e.value as int))
+        );
+      }
+      if (rawAnimUsage != null && rawAnimUsage is Map) {
+        _animationUsageCount = Map<int, int>.fromEntries(
+          rawAnimUsage.entries.map((e) => MapEntry(int.parse(e.key.toString()), e.value as int))
+        );
+      }
+      if (rawMusicUsage != null && rawMusicUsage is Map) {
+        _musicUsageCount = Map<int, int>.fromEntries(
+          rawMusicUsage.entries.map((e) => MapEntry(int.parse(e.key.toString()), e.value as int))
+        );
+      }
+      
+      // Load last selected style/animation directly
+      final lastStyle = _prefsBox?.get('lastStyleIndex');
+      final lastAnim = _prefsBox?.get('lastAnimationIndex');
+      final lastMusic = _prefsBox?.get('lastMusicIndex');
+      
+      if (lastStyle != null && lastStyle is int && lastStyle < _videoStyles.length) {
+        _selectedStyleIndex = lastStyle;
+      }
+      if (lastAnim != null && lastAnim is int && lastAnim < _videoAnimations.length) {
+        _selectedAnimationIndex = lastAnim;
+      }
+      if (lastMusic != null && lastMusic is int && lastMusic < _songs.length) {
+        _selectedSongIndex = lastMusic;
+      }
+      
+      // Auto-apply favorite settings if enabled
+      if (_autoStyleEnabled) {
+        _applyFavoriteStyle();
+      }
+      
+      debugPrint('🎨 Loaded Prefs: Style=$_selectedStyleIndex (${_videoStyles[_selectedStyleIndex]['name']}), Anim=$_selectedAnimationIndex, Music=$_selectedSongIndex');
+      
+      if (mounted) setState(() {});
+    } catch (e) {
+      debugPrint('Error loading style prefs: $e');
+    }
+  }
+  
+  // Apply user's favorite (most used) style automatically
+  void _applyFavoriteStyle() {
+    // Find most used style
+    if (_styleUsageCount.isNotEmpty) {
+      final favoriteStyle = _styleUsageCount.entries
+          .reduce((a, b) => a.value > b.value ? a : b).key;
+      if (favoriteStyle < _videoStyles.length) {
+        _selectedStyleIndex = favoriteStyle;
+      }
+    }
+    
+    // Find most used animation
+    if (_animationUsageCount.isNotEmpty) {
+      final favoriteAnim = _animationUsageCount.entries
+          .reduce((a, b) => a.value > b.value ? a : b).key;
+      if (favoriteAnim < _videoAnimations.length) {
+        _selectedAnimationIndex = favoriteAnim;
+      }
+    }
+    
+    // Find most used music
+    if (_musicUsageCount.isNotEmpty) {
+      final favoriteMusic = _musicUsageCount.entries
+          .reduce((a, b) => a.value > b.value ? a : b).key;
+      if (favoriteMusic < _songs.length) {
+        _selectedSongIndex = favoriteMusic;
+      }
+    }
+    
+    debugPrint('🎨 Auto Style Applied: Style=${_videoStyles[_selectedStyleIndex]['name']}, Animation=${_videoAnimations[_selectedAnimationIndex]['name']}, Music=${_songs[_selectedSongIndex]['name']}');
+  }
+  
+  // Track style usage when user selects
+  void _trackStyleUsage(int styleIndex) {
+    _styleUsageCount[styleIndex] = (_styleUsageCount[styleIndex] ?? 0) + 1;
+    // Save both usage count and last selected
+    _prefsBox?.put('styleUsage', _styleUsageCount.map((k, v) => MapEntry(k.toString(), v)));
+    _prefsBox?.put('lastStyleIndex', styleIndex);
+    debugPrint('📊 Style Tracked: $styleIndex (${_videoStyles[styleIndex]['name']}) - Count: ${_styleUsageCount[styleIndex]}');
+  }
+  
+  // Track animation usage when user selects
+  void _trackAnimationUsage(int animIndex) {
+    _animationUsageCount[animIndex] = (_animationUsageCount[animIndex] ?? 0) + 1;
+    _prefsBox?.put('animationUsage', _animationUsageCount.map((k, v) => MapEntry(k.toString(), v)));
+    _prefsBox?.put('lastAnimationIndex', animIndex);
+    debugPrint('📊 Animation Tracked: $animIndex (${_videoAnimations[animIndex]['name']}) - Count: ${_animationUsageCount[animIndex]}');
+  }
+  
+  // Track music usage when user selects
+  void _trackMusicUsage(int musicIndex) {
+    _musicUsageCount[musicIndex] = (_musicUsageCount[musicIndex] ?? 0) + 1;
+    _prefsBox?.put('musicUsage', _musicUsageCount.map((k, v) => MapEntry(k.toString(), v)));
+    _prefsBox?.put('lastMusicIndex', musicIndex);
+    debugPrint('📊 Music Tracked: $musicIndex (${_songs[musicIndex]['name']}) - Count: ${_musicUsageCount[musicIndex]}');
+  }
+  
+  // Toggle Auto Style feature
+  void _toggleAutoStyle() {
+    setState(() {
+      _autoStyleEnabled = !_autoStyleEnabled;
+      _prefsBox?.put('autoStyleEnabled', _autoStyleEnabled);
+      
+      if (_autoStyleEnabled) {
+        _applyFavoriteStyle();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Row(children: [
+              const Icon(Icons.auto_fix_high, color: Colors.white),
+              const SizedBox(width: 12),
+              Expanded(child: Text('✨ Auto Style ON - Applied your favorites!')),
+            ]),
+            backgroundColor: const Color(0xFF9C27B0),
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: const Text('Auto Style disabled'),
+            backgroundColor: Colors.grey[700],
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          ),
+        );
+      }
+    });
+  }
+  
+  // Show Auto Style settings dialog
+  void _showAutoStyleSettings() {
+    final mostUsedStyle = _styleUsageCount.isNotEmpty 
+        ? _videoStyles[_styleUsageCount.entries.reduce((a, b) => a.value > b.value ? a : b).key]['name']
+        : 'None yet';
+    final mostUsedAnim = _animationUsageCount.isNotEmpty 
+        ? _videoAnimations[_animationUsageCount.entries.reduce((a, b) => a.value > b.value ? a : b).key]['name']
+        : 'None yet';
+    final mostUsedMusic = _musicUsageCount.isNotEmpty 
+        ? _songs[_musicUsageCount.entries.reduce((a, b) => a.value > b.value ? a : b).key]['name']
+        : 'None yet';
+    
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setModalState) => Container(
+          height: MediaQuery.of(context).size.height * 0.55,
+          padding: const EdgeInsets.all(24),
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(colors: [Color(0xFF1a1a2e), Color(0xFF16213e)]),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Text('🪄 Auto Style Settings', 
+                    style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+                  const Spacer(),
+                  Switch(
+                    value: _autoStyleEnabled,
+                    onChanged: (v) {
+                      _toggleAutoStyle();
+                      setModalState(() {});
+                    },
+                    activeColor: const Color(0xFF9C27B0),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                _autoStyleEnabled 
+                    ? '✅ Auto-applying your favorite settings' 
+                    : 'Enable to auto-apply your most used styles',
+                style: const TextStyle(color: Colors.white54, fontSize: 14),
+              ),
+              const SizedBox(height: 24),
+              
+              // Your Favorites Section
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [const Color(0xFF9C27B0).withValues(alpha: 0.3), const Color(0xFFE91E63).withValues(alpha: 0.2)],
+                  ),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: const Color(0xFF9C27B0).withValues(alpha: 0.5)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Row(
+                      children: [
+                        Icon(Icons.favorite, color: Color(0xFFE91E63), size: 20),
+                        SizedBox(width: 8),
+                        Text('Your Favorites', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    _buildFavoriteRow('🎨 Style', mostUsedStyle),
+                    const SizedBox(height: 8),
+                    _buildFavoriteRow('✨ Animation', mostUsedAnim),
+                    const SizedBox(height: 8),
+                    _buildFavoriteRow('🎵 Music', mostUsedMusic),
+                  ],
+                ),
+              ),
+              
+              const SizedBox(height: 20),
+              
+              // Quick Apply Buttons
+              const Text('Quick Apply:', style: TextStyle(color: Colors.white70, fontSize: 14)),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: _buildQuickApplyButton('🎬 Cinema', () {
+                      setState(() {
+                        _selectedStyleIndex = 7; // Cinema style
+                        _selectedAnimationIndex = 3; // Cinematic fade
+                      });
+                      _prefsBox?.put('lastStyleIndex', 7);
+                      _prefsBox?.put('lastAnimationIndex', 3);
+                      Navigator.pop(context);
+                      _showAppliedSnackbar('Cinema Style Applied!');
+                    }),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _buildQuickApplyButton('🌈 Vivid', () {
+                      setState(() {
+                        _selectedStyleIndex = 5; // Vivid (hue=s=2)
+                        _selectedAnimationIndex = 2; // Smooth
+                      });
+                      _prefsBox?.put('lastStyleIndex', 5);
+                      _prefsBox?.put('lastAnimationIndex', 2);
+                      Navigator.pop(context);
+                      _showAppliedSnackbar('Vivid Style Applied! Colors will be VERY saturated');
+                    }),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: _buildQuickApplyButton('🖤 B&W', () {
+                      setState(() {
+                        _selectedStyleIndex = 1; // B&W
+                        _selectedAnimationIndex = 4; // Dramatic
+                      });
+                      _prefsBox?.put('lastStyleIndex', 1);
+                      _prefsBox?.put('lastAnimationIndex', 4);
+                      Navigator.pop(context);
+                      _showAppliedSnackbar('B&W Style Applied!');
+                    }),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _buildQuickApplyButton('🌞 Warm', () {
+                      setState(() {
+                        _selectedStyleIndex = 3; // Warm
+                        _selectedAnimationIndex = 5; // Quick Flash
+                      });
+                      _prefsBox?.put('lastStyleIndex', 3);
+                      _prefsBox?.put('lastAnimationIndex', 5);
+                      Navigator.pop(context);
+                      _showAppliedSnackbar('Warm Style Applied!');
+                    }),
+                  ),
+                ],
+              ),
+              
+              const Spacer(),
+              
+              // Reset Button
+              Center(
+                child: TextButton.icon(
+                  onPressed: () {
+                    setState(() {
+                      _styleUsageCount.clear();
+                      _animationUsageCount.clear();
+                      _musicUsageCount.clear();
+                      _selectedStyleIndex = 0;
+                      _selectedAnimationIndex = 0;
+                      _selectedSongIndex = 0;
+                      _prefsBox?.put('styleUsage', {});
+                      _prefsBox?.put('animationUsage', {});
+                      _prefsBox?.put('musicUsage', {});
+                      _prefsBox?.put('lastStyleIndex', 0);
+                      _prefsBox?.put('lastAnimationIndex', 0);
+                      _prefsBox?.put('lastMusicIndex', 0);
+                    });
+                    setModalState(() {});
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Preferences reset'), backgroundColor: Colors.orange),
+                    );
+                  },
+                  icon: const Icon(Icons.refresh, color: Colors.white54, size: 18),
+                  label: const Text('Reset Preferences', style: TextStyle(color: Colors.white54)),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+  
+  Widget _buildFavoriteRow(String label, String value) {
+    return Row(
+      children: [
+        Text(label, style: const TextStyle(color: Colors.white70, fontSize: 14)),
+        const Spacer(),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Text(value, style: const TextStyle(color: Color(0xFFFFD700), fontWeight: FontWeight.bold)),
+        ),
+      ],
+    );
+  }
+  
+  Widget _buildQuickApplyButton(String label, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Colors.white.withValues(alpha: 0.1), Colors.white.withValues(alpha: 0.05)],
+          ),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: Colors.white24),
+        ),
+        child: Center(
+          child: Text(label, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+        ),
+      ),
+    );
+  }
+  
+  void _showAppliedSnackbar(String styleName) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Row(children: [
+          const Icon(Icons.check_circle, color: Colors.white),
+          const SizedBox(width: 12),
+          Text('$styleName applied! 🎬'),
+        ]),
+        backgroundColor: const Color(0xFF9C27B0),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+    );
   }
 
   @override
@@ -169,7 +587,7 @@ class _AutoVideoMemoriesScreenState extends State<AutoVideoMemoriesScreen> with 
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (context) => Container(
-        height: MediaQuery.of(context).size.height * 0.6,
+        height: MediaQuery.of(context).size.height * 0.5,
         padding: const EdgeInsets.all(24),
         decoration: const BoxDecoration(
           gradient: LinearGradient(colors: [Color(0xFF1a1a2e), Color(0xFF16213e)]),
@@ -178,17 +596,17 @@ class _AutoVideoMemoriesScreenState extends State<AutoVideoMemoriesScreen> with 
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('✨ Animation Effects', 
+            const Text('✨ Fade Transitions', 
               style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
             const SizedBox(height: 8),
-            const Text('Choose transition animation for video', 
+            const Text('Choose fade effect for video', 
               style: TextStyle(color: Colors.white54, fontSize: 14)),
             const SizedBox(height: 20),
             Expanded(
               child: GridView.builder(
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
-                  childAspectRatio: 1.5,
+                  childAspectRatio: 1.8,
                   crossAxisSpacing: 12,
                   mainAxisSpacing: 12,
                 ),
@@ -199,6 +617,7 @@ class _AutoVideoMemoriesScreenState extends State<AutoVideoMemoriesScreen> with 
                   return GestureDetector(
                     onTap: () {
                       setState(() => _selectedAnimationIndex = index);
+                      _trackAnimationUsage(index); // Track usage for auto-style
                       Navigator.pop(context);
                     },
                     child: Container(
@@ -213,16 +632,16 @@ class _AutoVideoMemoriesScreenState extends State<AutoVideoMemoriesScreen> with 
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Text(anim['icon'], style: const TextStyle(fontSize: 32)),
-                          const SizedBox(height: 8),
+                          Text(anim['icon'], style: const TextStyle(fontSize: 28)),
+                          const SizedBox(height: 4),
                           Text(anim['name'], style: TextStyle(
                             color: isSelected ? const Color(0xFF00E5FF) : Colors.white,
-                            fontSize: 14,
+                            fontSize: 13,
                             fontWeight: FontWeight.bold,
                           )),
                           Text(anim['description'], style: const TextStyle(
                             color: Colors.white54,
-                            fontSize: 11,
+                            fontSize: 10,
                           )),
                         ],
                       ),
@@ -274,6 +693,7 @@ class _AutoVideoMemoriesScreenState extends State<AutoVideoMemoriesScreen> with 
                   return GestureDetector(
                     onTap: () {
                       setState(() => _selectedStyleIndex = index);
+                      _trackStyleUsage(index); // Track usage for auto-style
                       Navigator.pop(context);
                     },
                     child: Container(
@@ -374,6 +794,7 @@ class _AutoVideoMemoriesScreenState extends State<AutoVideoMemoriesScreen> with 
                     return GestureDetector(
                       onTap: () {
                         setState(() => _selectedSongIndex = globalIndex);
+                        _trackMusicUsage(globalIndex); // Track usage for auto-style
                         if (_isPlaying) _playMusic();
                         Navigator.pop(context);
                       },
@@ -429,6 +850,10 @@ class _AutoVideoMemoriesScreenState extends State<AutoVideoMemoriesScreen> with 
   Future<void> _saveCurrentMonthVideo() async {
     if (_currentMonthPhotos.isEmpty || !mounted) return;
     
+    // Show style confirmation dialog first
+    final confirmed = await _showStyleConfirmationDialog();
+    if (!confirmed) return;
+    
     if (mounted) setState(() => _isSaving = true);
     final wasPlaying = _isPlaying;
     if (_isPlaying) _togglePlayPause();
@@ -482,9 +907,15 @@ class _AutoVideoMemoriesScreenState extends State<AutoVideoMemoriesScreen> with 
       // Build FFmpeg command with style, animation, and music
       final ffmpegCommand = _buildFFmpegCommandWithMusic(framesDir.path, photos.length, outputPath, musicPath);
       
+      debugPrint('🎬 FFMPEG COMMAND: $ffmpegCommand');
+      debugPrint('🎨 Selected Style: ${_videoStyles[_selectedStyleIndex]['name']} - Filter: ${_videoStyles[_selectedStyleIndex]['filter']}');
+      debugPrint('✨ Selected Animation: ${_videoAnimations[_selectedAnimationIndex]['name']}');
+      
       _updateDialogProgress('Encoding video...', 0.75);
       final session = await FFmpegKit.execute(ffmpegCommand);
       final returnCode = await session.getReturnCode();
+      final logs = await session.getAllLogsAsString();
+      debugPrint('📋 FFMPEG LOGS: $logs');
       
       if (ReturnCode.isSuccess(returnCode)) {
         _updateDialogProgress('Saving to gallery...', 0.95);
@@ -552,61 +983,176 @@ class _AutoVideoMemoriesScreenState extends State<AutoVideoMemoriesScreen> with 
     }
   }
   
-  // Build FFmpeg command with xfade transitions for professional video
-  String _buildFFmpegCommand(String framesDir, int photoCount, String outputPath) {
-    final transition = _videoAnimations[_selectedAnimationIndex]['transition'] as String;
+  // Show style confirmation dialog before saving video
+  Future<bool> _showStyleConfirmationDialog() async {
+    final styleName = _videoStyles[_selectedStyleIndex]['name'];
+    final animName = _videoAnimations[_selectedAnimationIndex]['name'];
+    final musicName = _songs[_selectedSongIndex]['name'];
+    
+    return await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: const Color(0xFF1a1a2e),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text('🎬 Create Video', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Video will be created with:', style: TextStyle(color: Colors.white70)),
+            const SizedBox(height: 16),
+            _buildConfirmRow('🎨 Style', styleName, _selectedStyleIndex > 0),
+            const SizedBox(height: 8),
+            _buildConfirmRow('✨ Animation', animName, _selectedAnimationIndex > 0),
+            const SizedBox(height: 8),
+            _buildConfirmRow('🎵 Music', musicName, _selectedSongIndex > 0),
+            const SizedBox(height: 16),
+            if (_selectedStyleIndex == 0 && _selectedAnimationIndex == 0)
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.orange.withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.orange),
+                ),
+                child: const Row(
+                  children: [
+                    Icon(Icons.warning, color: Colors.orange, size: 20),
+                    SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'No style/animation selected! Video will be plain.',
+                        style: TextStyle(color: Colors.orange, fontSize: 12),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel', style: TextStyle(color: Colors.white54)),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context, false);
+              _showStyleSelector();
+            },
+            child: const Text('Change Style', style: TextStyle(color: Color(0xFFFFD700))),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF4CAF50),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+            child: const Text('Create Video', style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    ) ?? false;
+  }
+  
+  Widget _buildConfirmRow(String label, String value, bool isActive) {
+    return Row(
+      children: [
+        Text(label, style: const TextStyle(color: Colors.white70)),
+        const Spacer(),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          decoration: BoxDecoration(
+            color: isActive ? const Color(0xFF4CAF50).withValues(alpha: 0.3) : Colors.white.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(8),
+            border: isActive ? Border.all(color: const Color(0xFF4CAF50)) : null,
+          ),
+          child: Text(
+            value,
+            style: TextStyle(
+              color: isActive ? const Color(0xFF4CAF50) : Colors.white54,
+              fontWeight: isActive ? FontWeight.bold : FontWeight.normal,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+  
+  // Build FFmpeg filter chain
+  String _buildFilterChain() {
     final styleFilter = _videoStyles[_selectedStyleIndex]['filter'] as String;
-    final photoDuration = 3; // seconds per photo
-    final transitionDuration = 1; // 1 second transition
+    final fadeIn = _videoAnimations[_selectedAnimationIndex]['fadeIn'] as double;
+    final fadeOut = _videoAnimations[_selectedAnimationIndex]['fadeOut'] as double;
+    const photoDuration = 3.0;
     
-    // For simple approach without complex xfade (more reliable on mobile)
-    // Use fade in/out on each frame with style filter
-    String baseFilter = 'scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:black';
+    debugPrint('🎨 BUILDING FILTER - Style Index: $_selectedStyleIndex, Filter: "$styleFilter"');
+    debugPrint('✨ BUILDING FILTER - Anim Index: $_selectedAnimationIndex, FadeIn: $fadeIn, FadeOut: $fadeOut');
     
-    // Add style filter if selected
+    // Start with scale filter for mobile portrait
+    List<String> filters = [
+      'scale=1080:1920:force_original_aspect_ratio=decrease',
+      'pad=1080:1920:(ow-iw)/2:(oh-ih)/2:black',
+      'setsar=1',
+    ];
+    
+    // Add style filter (only if not empty)
     if (styleFilter.isNotEmpty) {
-      baseFilter += ',$styleFilter';
+      filters.add(styleFilter);
+      debugPrint('✅ STYLE FILTER ADDED: $styleFilter');
+    } else {
+      debugPrint('⚠️ NO STYLE FILTER (Original selected)');
     }
     
-    // Add fade effect based on selected animation
-    if (_selectedAnimationIndex > 0) {
-      baseFilter += ',fade=t=in:st=0:d=0.5,fade=t=out:st=2.5:d=0.5';
+    // Add fade animations
+    if (fadeIn > 0) {
+      filters.add('fade=t=in:st=0:d=$fadeIn');
+      debugPrint('✅ FADE IN ADDED: $fadeIn sec');
+    }
+    if (fadeOut > 0) {
+      final fadeOutStart = photoDuration - fadeOut;
+      filters.add('fade=t=out:st=$fadeOutStart:d=$fadeOut');
+      debugPrint('✅ FADE OUT ADDED: start=$fadeOutStart, duration=$fadeOut sec');
     }
     
-    // Simple reliable command
-    return '-framerate 1/$photoDuration -i "$framesDir/frame_%05d.jpg" '
+    final result = filters.join(',');
+    debugPrint('🔧 FINAL FILTER CHAIN: $result');
+    return result;
+  }
+  
+  // Build FFmpeg command with style and fade animations
+  String _buildFFmpegCommand(String framesDir, int photoCount, String outputPath) {
+    final filterChain = _buildFilterChain();
+    
+    debugPrint('🎬 FFmpeg Filter Chain: $filterChain');
+    debugPrint('🎨 Style: ${_videoStyles[_selectedStyleIndex]['name']}');
+    debugPrint('✨ Animation: ${_videoAnimations[_selectedAnimationIndex]['name']}');
+    
+    return '-y -framerate 1/3 -i "$framesDir/frame_%05d.jpg" '
+        '-vf "$filterChain" '
         '-c:v libx264 -r 30 -pix_fmt yuv420p '
-        '-vf "$baseFilter" '
         '-preset fast -crf 20 -movflags +faststart "$outputPath"';
   }
   
   // Build FFmpeg command with music
   String _buildFFmpegCommandWithMusic(String framesDir, int photoCount, String outputPath, String? musicPath) {
-    final styleFilter = _videoStyles[_selectedStyleIndex]['filter'] as String;
-    final photoDuration = 3;
+    final filterChain = _buildFilterChain();
     
-    String baseFilter = 'scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:black';
-    
-    if (styleFilter.isNotEmpty) {
-      baseFilter += ',$styleFilter';
-    }
-    
-    if (_selectedAnimationIndex > 0) {
-      baseFilter += ',fade=t=in:st=0:d=0.5,fade=t=out:st=2.5:d=0.5';
-    }
+    debugPrint('🎬 FFmpeg Filter Chain (with music): $filterChain');
+    debugPrint('🎨 Style: ${_videoStyles[_selectedStyleIndex]['name']}');
+    debugPrint('✨ Animation: ${_videoAnimations[_selectedAnimationIndex]['name']}');
+    debugPrint('🎵 Music: ${musicPath != null ? 'Yes' : 'No'}');
     
     if (musicPath != null) {
-      // With music
-      return '-framerate 1/$photoDuration -i "$framesDir/frame_%05d.jpg" '
+      return '-y -framerate 1/3 -i "$framesDir/frame_%05d.jpg" '
           '-i "$musicPath" '
+          '-vf "$filterChain" '
           '-c:v libx264 -c:a aac -r 30 -pix_fmt yuv420p '
-          '-vf "$baseFilter" '
           '-shortest -preset fast -crf 20 -movflags +faststart "$outputPath"';
     } else {
-      // Without music
-      return '-framerate 1/$photoDuration -i "$framesDir/frame_%05d.jpg" '
+      return '-y -framerate 1/3 -i "$framesDir/frame_%05d.jpg" '
+          '-vf "$filterChain" '
           '-c:v libx264 -r 30 -pix_fmt yuv420p '
-          '-vf "$baseFilter" '
           '-preset fast -crf 20 -movflags +faststart "$outputPath"';
     }
   }
@@ -938,6 +1484,51 @@ class _AutoVideoMemoriesScreenState extends State<AutoVideoMemoriesScreen> with 
                 children: [
                   const BeautifulBackButton(),
                   const Spacer(),
+                  // Auto Style Button
+                  GestureDetector(
+                    onTap: _showAutoStyleSettings,
+                    onLongPress: _toggleAutoStyle,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      margin: const EdgeInsets.only(right: 12),
+                      decoration: BoxDecoration(
+                        gradient: _autoStyleEnabled 
+                            ? const LinearGradient(colors: [Color(0xFF9C27B0), Color(0xFFE91E63)])
+                            : null,
+                        color: _autoStyleEnabled ? null : Colors.white24,
+                        borderRadius: BorderRadius.circular(20),
+                        border: _autoStyleEnabled 
+                            ? Border.all(color: const Color(0xFFFFD700), width: 2)
+                            : null,
+                        boxShadow: _autoStyleEnabled ? [
+                          BoxShadow(
+                            color: const Color(0xFF9C27B0).withValues(alpha: 0.5),
+                            blurRadius: 10,
+                            spreadRadius: 1,
+                          ),
+                        ] : null,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            _autoStyleEnabled ? Icons.auto_fix_high : Icons.auto_fix_off,
+                            color: Colors.white,
+                            size: 18,
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            _autoStyleEnabled ? 'Auto ✨' : 'Auto',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                   _buildMonthBadge(),
                 ],
               ),
@@ -958,7 +1549,43 @@ class _AutoVideoMemoriesScreenState extends State<AutoVideoMemoriesScreen> with 
                   
                   // Progress Indicator
                   _buildProgressIndicator(),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
+                  
+                  // Current Style/Animation Badge - VISIBLE INDICATOR
+                  if (_selectedStyleIndex > 0 || _selectedAnimationIndex > 0)
+                    Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [const Color(0xFF9C27B0).withValues(alpha: 0.8), const Color(0xFFE91E63).withValues(alpha: 0.8)],
+                        ),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: const Color(0xFFFFD700), width: 1),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          if (_selectedStyleIndex > 0) ...[
+                            Text(_videoStyles[_selectedStyleIndex]['icon'], style: const TextStyle(fontSize: 16)),
+                            const SizedBox(width: 4),
+                            Text(_videoStyles[_selectedStyleIndex]['name'], 
+                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
+                          ],
+                          if (_selectedStyleIndex > 0 && _selectedAnimationIndex > 0)
+                            const Text(' + ', style: TextStyle(color: Colors.white70, fontSize: 12)),
+                          if (_selectedAnimationIndex > 0) ...[
+                            Text(_videoAnimations[_selectedAnimationIndex]['icon'], style: const TextStyle(fontSize: 16)),
+                            const SizedBox(width: 4),
+                            Text(_videoAnimations[_selectedAnimationIndex]['name'], 
+                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
+                          ],
+                        ],
+                      ),
+                    ),
+                  
+                  const SizedBox(height: 8),
                   
                   // Main Controls Row
                   Padding(

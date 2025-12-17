@@ -41,14 +41,22 @@ class _ManualVideoScreenState extends State<ManualVideoScreen> with TickerProvid
   bool _isMusicPlaying = false;
   int _selectedSongIndex = 0;
   
-  // Available songs
+  // Available songs - Best music for video memories (Pashto, Urdu, English)
   final List<Map<String, dynamic>> _songs = [
     {'name': 'No Music', 'icon': '🔇', 'asset': null},
-    {'name': 'Memories', 'icon': '🎵', 'asset': 'assets/audio/memories.mp3'},
-    {'name': 'Emotional', 'icon': '💕', 'asset': 'assets/audio/emotional.mp3'},
-    {'name': 'Happy', 'icon': '🎉', 'asset': 'assets/audio/happy.mp3'},
-    {'name': 'Peaceful', 'icon': '🌸', 'asset': 'assets/audio/peaceful.mp3'},
-    {'name': 'Epic', 'icon': '🎬', 'asset': 'assets/audio/epic.mp3'},
+    // English
+    {'name': 'Perfect Memories', 'icon': '💫', 'asset': 'assets/audio/song1.mp3'},
+    {'name': 'See You Again', 'icon': '🌟', 'asset': 'assets/audio/song2.mp3'},
+    // Urdu
+    {'name': 'Tera Woh Pyar', 'icon': '❤️', 'asset': 'assets/audio/song3.mp3'},
+    {'name': 'Tu Jo Mila', 'icon': '🌹', 'asset': 'assets/audio/song4.mp3'},
+    // Pashto
+    {'name': 'Zama Arman', 'icon': '🏔️', 'asset': 'assets/audio/song5.mp3'},
+    // Instrumental
+    {'name': 'Cinematic Epic', 'icon': '🎬', 'asset': 'assets/audio/song1.mp3'},
+    {'name': 'Piano Dreams', 'icon': '🎹', 'asset': 'assets/audio/song2.mp3'},
+    // Naat
+    {'name': 'Hasbi Rabbi', 'icon': '🕌', 'asset': 'assets/audio/song3.mp3'},
   ];
 
   final List<String> _monthNames = [
@@ -256,9 +264,9 @@ class _ManualVideoScreenState extends State<ManualVideoScreen> with TickerProvid
       final timestamp = DateTime.now().millisecondsSinceEpoch;
       final outputPath = '${tempDir.path}/custom_video_$timestamp.mp4';
       
-      // FFmpeg command: 4 seconds per image, HD quality
+      // FFmpeg command: 4 seconds per image, Mobile Portrait HD (1080x1920)
       final ffmpegCommand = '-framerate 1/4 -i "${framesDir.path}/frame_%05d.jpg" '
-          '-c:v libx264 -r 30 -pix_fmt yuv420p -vf "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,setsar=1" '
+          '-c:v libx264 -r 30 -pix_fmt yuv420p -vf "scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2,setsar=1" '
           '-preset medium -crf 23 "$outputPath"';
       
       final session = await FFmpegKit.execute(ffmpegCommand);

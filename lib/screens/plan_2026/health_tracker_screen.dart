@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:percent_indicator/circular_percent_indicator.dart';
 import '../../widgets/beautiful_back_button.dart';
-import '../../services/alarm_service.dart';
+import '../../services/notification_helper.dart';
 
 class HealthTrackerScreen extends StatefulWidget {
   const HealthTrackerScreen({super.key});
@@ -364,26 +364,12 @@ class _HealthTrackerScreenState extends State<HealthTrackerScreen> {
                         targetValue: double.tryParse(targetController.text) ?? 0,
                       )));
                       
-                      // Schedule reminders based on type
+                      // Show notification for health goal
                       if (reminderEnabled) {
-                        if (selectedType == 'water') {
-                          await AlarmService().scheduleWaterReminders(enabled: true);
-                        } else if (selectedType == 'exercise') {
-                          await AlarmService().scheduleExerciseReminder(time: reminderTime, exerciseType: titleController.text);
-                        } else if (selectedType == 'sleep') {
-                          await AlarmService().scheduleSleepReminder(bedtime: reminderTime);
-                        }
-                        
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Row(children: [
-                              const Icon(Icons.alarm, color: Colors.white),
-                              const SizedBox(width: 8),
-                              Text('Reminder set for ${titleController.text}!'),
-                            ]),
-                            backgroundColor: const Color(0xFF4CAF50),
-                            behavior: SnackBarBehavior.floating,
-                          ),
+                        await NotificationHelper().showNow(
+                          id: DateTime.now().millisecondsSinceEpoch ~/ 1000,
+                          title: '🏃 Health Goal Added',
+                          body: 'Reminder set for ${titleController.text}!',
                         );
                       }
                       

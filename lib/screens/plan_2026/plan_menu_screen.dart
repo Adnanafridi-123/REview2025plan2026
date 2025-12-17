@@ -3,12 +3,11 @@ import '../../utils/app_theme.dart';
 import '../../widgets/beautiful_back_button.dart';
 import 'goals_dashboard_screen.dart';
 import 'habit_tracker_screen.dart';
-import 'calendar_screen.dart';
-import 'analytics_screen.dart';
 import 'vision_board_screen.dart';
 import 'financial_planner_screen.dart';
 import 'health_tracker_screen.dart';
 import 'reminder_settings_screen.dart';
+import 'smart_reminder_screen.dart';
 
 class PlanMenuScreen extends StatelessWidget {
   const PlanMenuScreen({super.key});
@@ -65,22 +64,6 @@ class PlanMenuScreen extends StatelessWidget {
                       gradient: AppTheme.habitsGradient,
                       onTap: () => _navigateTo(context, const HabitTrackerScreen()),
                     ),
-                    // 3. Calendar
-                    _PlanMenuCard(
-                      icon: Icons.calendar_month,
-                      title: 'Calendar',
-                      subtitle: 'View your schedule',
-                      gradient: AppTheme.calendarGradient,
-                      onTap: () => _navigateTo(context, const CalendarScreen()),
-                    ),
-                    // 4. Analytics
-                    _PlanMenuCard(
-                      icon: Icons.show_chart,
-                      title: 'Analytics',
-                      subtitle: 'Track your progress',
-                      gradient: AppTheme.analyticsGradient,
-                      onTap: () => _navigateTo(context, const AnalyticsScreen()),
-                    ),
                     // 5. Vision Board
                     _PlanMenuCard(
                       icon: Icons.dashboard_customize,
@@ -105,11 +88,19 @@ class PlanMenuScreen extends StatelessWidget {
                       gradient: const LinearGradient(colors: [Color(0xFF11998e), Color(0xFF38ef7d)]),
                       onTap: () => _navigateTo(context, const HealthTrackerScreen()),
                     ),
-                    // 8. Reminder Settings - Alarms & Notifications
+                    // 8. Smart Reminders - WOW Standard (NEW!)
+                    _PlanMenuCard(
+                      icon: Icons.notifications_active,
+                      title: '🚀 Smart Reminders',
+                      subtitle: 'WOW Standard • Background Alarms',
+                      gradient: const LinearGradient(colors: [Color(0xFF8B5CF6), Color(0xFF6366F1)]),
+                      onTap: () => _navigateTo(context, const SmartReminderScreen()),
+                    ),
+                    // 9. Basic Reminders (Legacy)
                     _PlanMenuCard(
                       icon: Icons.alarm,
-                      title: 'Reminders & Alarms',
-                      subtitle: 'Set up notifications for all features',
+                      title: 'Basic Reminders',
+                      subtitle: 'Simple notification reminders',
                       gradient: const LinearGradient(colors: [Color(0xFFFFD700), Color(0xFFFFA500)]),
                       onTap: () => _navigateTo(context, const ReminderSettingsScreen()),
                     ),

@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 import '../../providers/app_provider.dart';
 import '../../utils/app_theme.dart';
 import '../../models/habit.dart';
-import '../../services/alarm_service.dart';
+import '../../services/notification_helper.dart';
 
 class HabitTrackerScreen extends StatefulWidget {
   const HabitTrackerScreen({super.key});
@@ -806,7 +806,7 @@ class _HabitTrackerScreenState extends State<HabitTrackerScreen> with TickerProv
     final nameController = TextEditingController(text: habit.name);
     String frequency = habit.frequency;
     String category = habit.category;
-    TimeOfDay? reminderTime = AlarmService.parseTimeString(habit.reminderTime);
+    TimeOfDay? reminderTime = _parseTimeString(habit.reminderTime);
 
     showModalBottomSheet(
       context: context,
@@ -1122,10 +1122,12 @@ class _HabitTrackerScreenState extends State<HabitTrackerScreen> with TickerProv
                 GestureDetector(
                   onTap: () async {
                     if (nameController.text.isNotEmpty) {
-                      final reminderStr = reminderTime != null ? AlarmService.formatTimeOfDay(reminderTime!) : null;
+                      final reminderStr = reminderTime != null 
+                          ? '${reminderTime!.hour.toString().padLeft(2, '0')}:${reminderTime!.minute.toString().padLeft(2, '0')}'
+                          : null;
                       
                       // Cancel old reminder
-                      await AlarmService().cancelHabitReminder(habit.id);
+                      await NotificationHelper().cancelByStringId(habit.id);
                       
                       final updated = habit.copyWith(
                         name: nameController.text,
@@ -1137,11 +1139,12 @@ class _HabitTrackerScreenState extends State<HabitTrackerScreen> with TickerProv
                       
                       // Schedule new reminder if set
                       if (reminderTime != null) {
-                        await AlarmService().scheduleHabitReminder(
+                        await NotificationHelper().scheduleHabitNotification(
                           habitId: updated.id,
                           habitName: updated.name,
                           category: category,
-                          time: reminderTime!,
+                          hour: reminderTime!.hour,
+                          minute: reminderTime!.minute,
                         );
                       }
                       
@@ -1619,24 +1622,35 @@ class _HabitTrackerScreenState extends State<HabitTrackerScreen> with TickerProv
                   onTap: () async {
                     if (nameController.text.isNotEmpty) {
                       final reminderStr = reminderTime != null 
-                          ? AlarmService.formatTimeOfDay(reminderTime!)
+                          ? '${reminderTime!.hour.toString().padLeft(2, '0')}:${reminderTime!.minute.toString().padLeft(2, '0')}'
                           : null;
                       
-                      context.read<AppProvider>().addHabit(
+                      // Add habit and get the actual habit ID
+                      final habitId = await context.read<AppProvider>().addHabit(
                         name: nameController.text,
                         frequency: frequency,
                         category: category,
                         reminderTime: reminderStr,
                       );
                       
-                      // Schedule notification if reminder is set
+                      // Schedule notification if reminder is set using actual habit ID
                       if (reminderTime != null) {
-                        await AlarmService().requestPermissions();
-                        await AlarmService().scheduleHabitReminder(
-                          habitId: nameController.text.hashCode.toString(),
+                        await NotificationHelper().scheduleHabitNotification(
+                          habitId: habitId,
                           habitName: nameController.text,
                           category: category,
-                          time: reminderTime!,
+                          hour: reminderTime!.hour,
+                          minute: reminderTime!.minute,
+                        );
+                        
+                        // Show immediate confirmation notification
+                        await NotificationHelper().showNow(
+                          id: DateTime.now().millisecondsSinceEpoch ~/ 1000,
+                          title: '✨ Habit Created: ${nameController.text}',
+                          body: '⏰ Daily reminder set for ${_formatTimeAMPM(reminderTime!)}\n'
+                                '🎯 Category: $category\n'
+                                '🌟 Start your streak today!',
+                          payload: 'habit_$habitId',
                         );
                       }
                       
@@ -1649,8 +1663,8 @@ class _HabitTrackerScreenState extends State<HabitTrackerScreen> with TickerProv
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Text(reminderTime != null 
-                                    ? 'Habit created! Reminder at ${_formatTimeAMPM(reminderTime!)}' 
-                                    : 'Habit created successfully!'),
+                                    ? '✅ Habit created! Reminder at ${_formatTimeAMPM(reminderTime!)}' 
+                                    : '✅ Habit created successfully!'),
                               ),
                             ],
                           ),
@@ -2143,5 +2157,20 @@ class _HabitTrackerScreenState extends State<HabitTrackerScreen> with TickerProv
         ),
       ),
     );
+  }
+
+  /// Parse time string (HH:mm format) to TimeOfDay
+  TimeOfDay? _parseTimeString(String? timeStr) {
+    if (timeStr == null || timeStr.isEmpty) return null;
+    try {
+      final parts = timeStr.split(':');
+      if (parts.length == 2) {
+        return TimeOfDay(
+          hour: int.parse(parts[0]),
+          minute: int.parse(parts[1]),
+        );
+      }
+    } catch (_) {}
+    return null;
   }
 }

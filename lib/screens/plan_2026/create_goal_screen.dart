@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import '../../providers/app_provider.dart';
 import '../../utils/app_theme.dart';
-import '../../services/alarm_service.dart';
+import '../../services/notification_helper.dart';
 
 class CreateGoalScreen extends StatefulWidget {
   const CreateGoalScreen({super.key});
@@ -1040,8 +1040,8 @@ class _CreateGoalScreenState extends State<CreateGoalScreen> with TickerProvider
         ? '${_reminderTime.hour.toString().padLeft(2, '0')}:${_reminderTime.minute.toString().padLeft(2, '0')}'
         : null;
     
-    // Add goal
-    context.read<AppProvider>().addGoal(
+    // Add goal and get the actual goal ID
+    final goalId = await context.read<AppProvider>().addGoal(
       name: _nameController.text,
       category: _selectedCategory,
       description: _descriptionController.text,
@@ -1052,22 +1052,26 @@ class _CreateGoalScreenState extends State<CreateGoalScreen> with TickerProvider
       reminderEnabled: _reminderEnabled,
     );
     
-    // Schedule alarm if reminder is enabled
+    // Schedule notification if reminder is enabled using the actual goal ID
     if (_reminderEnabled) {
-      final goalId = DateTime.now().millisecondsSinceEpoch.toString();
-      await AlarmService().scheduleGoalReminder(
+      // Schedule daily reminder at the specified time
+      await NotificationHelper().scheduleGoalNotification(
         goalId: goalId,
         goalName: _nameController.text,
         category: _selectedCategory,
-        time: _reminderTime,
+        hour: _reminderTime.hour,
+        minute: _reminderTime.minute,
         deadline: _deadline,
       );
       
-      // Also schedule deadline alert
-      await AlarmService().scheduleDeadlineAlert(
-        goalId: goalId,
-        goalName: _nameController.text,
-        deadline: _deadline,
+      // Show immediate confirmation notification so user knows it's working
+      await NotificationHelper().showNow(
+        id: DateTime.now().millisecondsSinceEpoch ~/ 1000,
+        title: '🎯 Goal Created: ${_nameController.text}',
+        body: '⏰ Daily reminder set for ${_formatTimeWithAMPM(_reminderTime)}\n'
+              '📅 Deadline: ${_deadline.day}/${_deadline.month}/${_deadline.year}\n'
+              '⏳ ${NotificationHelper.getTimeRemaining(_deadline)} remaining',
+        payload: 'goal_$goalId',
       );
     }
     
@@ -1083,8 +1087,8 @@ class _CreateGoalScreenState extends State<CreateGoalScreen> with TickerProvider
             Expanded(
               child: Text(
                 _reminderEnabled 
-                    ? 'Goal created with reminder at ${_formatTimeWithAMPM(_reminderTime)}!'
-                    : 'Goal created successfully!',
+                    ? '✅ Goal created! Reminder at ${_formatTimeWithAMPM(_reminderTime)}'
+                    : '✅ Goal created successfully!',
               ),
             ),
           ],
