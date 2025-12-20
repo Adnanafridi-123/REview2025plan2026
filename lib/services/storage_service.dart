@@ -2,12 +2,14 @@ import 'package:hive_flutter/hive_flutter.dart';
 import '../models/goal.dart';
 import '../models/habit.dart';
 import '../models/badge.dart';
+import '../utils/constants.dart';
 
 class StorageService {
   static const String goalsBox = 'goals';
   static const String habitsBox = 'habits';
   static const String badgesBox = 'badges';
   static const String progressBox = 'progress';
+  static const String settingsBox = 'app_settings';
   
   static Future<void> init() async {
     await Hive.initFlutter();
@@ -24,6 +26,7 @@ class StorageService {
     await Hive.openBox<Habit>(habitsBox);
     await Hive.openBox<UserBadge>(badgesBox);
     await Hive.openBox<UserProgress>(progressBox);
+    await Hive.openBox<dynamic>(settingsBox);
     
     // Initialize default badges if empty
     final badgeBox = Hive.box<UserBadge>(badgesBox);
@@ -192,5 +195,51 @@ class StorageService {
       'badges': badges.length,
       'earnedBadges': badges.values.where((b) => b.isEarned).length,
     };
+  }
+  
+  // ==========================================
+  // SETTINGS METHODS
+  // ==========================================
+  
+  static Box<dynamic> get settings => Hive.box<dynamic>(settingsBox);
+  
+  /// Get dark mode preference
+  static bool getDarkMode() {
+    return settings.get(AppConstants.darkModeKey, defaultValue: false) as bool;
+  }
+  
+  /// Save dark mode preference
+  static Future<void> setDarkMode(bool value) async {
+    await settings.put(AppConstants.darkModeKey, value);
+  }
+  
+  /// Get onboarding complete status
+  static bool getOnboardingComplete() {
+    return settings.get(AppConstants.onboardingCompleteKey, defaultValue: false) as bool;
+  }
+  
+  /// Set onboarding complete
+  static Future<void> setOnboardingComplete(bool value) async {
+    await settings.put(AppConstants.onboardingCompleteKey, value);
+  }
+  
+  /// Get user name
+  static String? getUserName() {
+    return settings.get(AppConstants.userNameKey) as String?;
+  }
+  
+  /// Set user name
+  static Future<void> setUserName(String name) async {
+    await settings.put(AppConstants.userNameKey, name);
+  }
+  
+  /// Get notifications enabled
+  static bool getNotificationsEnabled() {
+    return settings.get(AppConstants.notificationsEnabledKey, defaultValue: true) as bool;
+  }
+  
+  /// Set notifications enabled
+  static Future<void> setNotificationsEnabled(bool value) async {
+    await settings.put(AppConstants.notificationsEnabledKey, value);
   }
 }

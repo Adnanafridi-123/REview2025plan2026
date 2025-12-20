@@ -203,7 +203,7 @@ class _PhotoGalleryScreenState extends State<PhotoGalleryScreen> {
                   '${_cache.totalPhotos} photos from your gallery',
                   style: TextStyle(
                     fontSize: 13,
-                    color: Colors.white.withValues(alpha: 0.8),
+                    color: Colors.white.withOpacity( 0.8),
                   ),
                 ),
               ],
@@ -252,7 +252,7 @@ class _PhotoGalleryScreenState extends State<PhotoGalleryScreen> {
               decoration: BoxDecoration(
                 color: isSelected 
                     ? Colors.white 
-                    : Colors.white.withValues(alpha: 0.2),
+                    : Colors.white.withOpacity( 0.2),
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
                   color: isSelected ? Colors.white : Colors.transparent,
@@ -275,8 +275,8 @@ class _PhotoGalleryScreenState extends State<PhotoGalleryScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                     decoration: BoxDecoration(
                       color: isSelected 
-                          ? const Color(0xFF667EEA).withValues(alpha: 0.2)
-                          : Colors.white.withValues(alpha: 0.3),
+                          ? const Color(0xFF667EEA).withOpacity( 0.2)
+                          : Colors.white.withOpacity( 0.3),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
@@ -307,7 +307,7 @@ class _PhotoGalleryScreenState extends State<PhotoGalleryScreen> {
             Container(
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.2),
+                color: Colors.white.withOpacity( 0.2),
                 shape: BoxShape.circle,
               ),
               child: const Icon(
@@ -331,7 +331,7 @@ class _PhotoGalleryScreenState extends State<PhotoGalleryScreen> {
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 15,
-                color: Colors.white.withValues(alpha: 0.8),
+                color: Colors.white.withOpacity( 0.8),
               ),
             ),
             const SizedBox(height: 24),
@@ -374,7 +374,7 @@ class _PhotoGalleryScreenState extends State<PhotoGalleryScreen> {
             Container(
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.2),
+                color: Colors.white.withOpacity( 0.2),
                 shape: BoxShape.circle,
               ),
               child: const Icon(
@@ -400,7 +400,7 @@ class _PhotoGalleryScreenState extends State<PhotoGalleryScreen> {
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 15,
-                color: Colors.white.withValues(alpha: 0.8),
+                color: Colors.white.withOpacity( 0.8),
               ),
             ),
             const SizedBox(height: 24),
@@ -485,8 +485,8 @@ class _PhotoGalleryScreenState extends State<PhotoGalleryScreen> {
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(8),
                       color: isSelected 
-                          ? const Color(0xFF8E2DE2).withValues(alpha: 0.4)
-                          : Colors.black.withValues(alpha: 0.2),
+                          ? const Color(0xFF8E2DE2).withOpacity( 0.4)
+                          : Colors.black.withOpacity( 0.2),
                       border: isSelected
                           ? Border.all(color: const Color(0xFF8E2DE2), width: 3)
                           : null,
@@ -505,7 +505,7 @@ class _PhotoGalleryScreenState extends State<PhotoGalleryScreen> {
                     decoration: BoxDecoration(
                       color: isSelected 
                           ? const Color(0xFF8E2DE2) 
-                          : Colors.white.withValues(alpha: 0.8),
+                          : Colors.white.withOpacity( 0.8),
                       shape: BoxShape.circle,
                       border: Border.all(
                         color: isSelected ? Colors.white : Colors.grey,

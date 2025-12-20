@@ -1,4 +1,5 @@
 import 'package:hive/hive.dart';
+import '../utils/constants.dart';
 
 part 'habit.g.dart';
 
@@ -116,12 +117,12 @@ class Habit extends HiveObject {
     if (completionDates.isEmpty) return 0;
     
     final now = DateTime.now();
-    final startOfYear = DateTime(2026, 1, 1);
+    final startOfYear = AppConstants.planYearStart;
     final daysSinceStart = now.difference(startOfYear).inDays + 1;
     
     if (daysSinceStart <= 0) return 0;
     
-    final completionsThisYear = completionDates.where((date) => date.year == 2026).length;
+    final completionsThisYear = completionDates.where((date) => date.year == AppConstants.planYear).length;
     return (completionsThisYear / daysSinceStart * 100).clamp(0, 100);
   }
   

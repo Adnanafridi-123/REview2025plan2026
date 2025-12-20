@@ -185,7 +185,7 @@ class _YearWrappedScreenState extends State<YearWrappedScreen> {
             child: Center(
               child: Text(
                 _currentPage < 5 ? 'Swipe to continue →' : '🎉 Share your Wrapped!',
-                style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 13),
+                style: TextStyle(color: Colors.white.withOpacity( 0.6), fontSize: 13),
               ),
             ),
           ),
@@ -202,20 +202,25 @@ class _YearWrappedScreenState extends State<YearWrappedScreen> {
           colors: [Color(0xFF667eea), Color(0xFF764ba2)],
         ),
       ),
-      child: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Text('✨', style: TextStyle(fontSize: 80)),
-            const SizedBox(height: 24),
-            const Text('Your', style: TextStyle(color: Colors.white70, fontSize: 24)),
-            const Text('2025', style: TextStyle(color: Colors.white, fontSize: 72, fontWeight: FontWeight.bold)),
-            const Text('Wrapped', style: TextStyle(color: Color(0xFFFFD700), fontSize: 48, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 24),
-            Text('Automatically generated from\nyour ${_totalPhotos + _totalVideos} memories', 
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.white70, fontSize: 16)),
-          ],
+      child: SafeArea(
+        child: SingleChildScrollView(
+          child: SizedBox(
+            height: MediaQuery.of(context).size.height - MediaQuery.of(context).padding.top - MediaQuery.of(context).padding.bottom,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Text('✨', style: TextStyle(fontSize: 80)),
+                const SizedBox(height: 24),
+                const Text('Your', style: TextStyle(color: Colors.white70, fontSize: 24)),
+                const Text('2025', style: TextStyle(color: Colors.white, fontSize: 72, fontWeight: FontWeight.bold)),
+                const Text('Wrapped', style: TextStyle(color: Color(0xFFFFD700), fontSize: 48, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 24),
+                Text('Automatically generated from\nyour ${_totalPhotos + _totalVideos} memories', 
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colors.white70, fontSize: 16)),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -229,22 +234,27 @@ class _YearWrappedScreenState extends State<YearWrappedScreen> {
           colors: [Color(0xFF11998e), Color(0xFF38ef7d)],
         ),
       ),
-      child: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Text('You captured', style: TextStyle(color: Colors.white70, fontSize: 24)),
-            const SizedBox(height: 16),
-            Text('$_totalPhotos', style: const TextStyle(color: Colors.white, fontSize: 96, fontWeight: FontWeight.bold)),
-            const Text('Photos', style: TextStyle(color: Colors.white, fontSize: 32)),
-            const SizedBox(height: 32),
-            const Text('and', style: TextStyle(color: Colors.white70, fontSize: 20)),
-            const SizedBox(height: 16),
-            Text('$_totalVideos', style: const TextStyle(color: Colors.white, fontSize: 64, fontWeight: FontWeight.bold)),
-            const Text('Videos', style: TextStyle(color: Colors.white, fontSize: 24)),
-            const SizedBox(height: 32),
-            const Text('📸 🎬', style: TextStyle(fontSize: 40)),
-          ],
+      child: SafeArea(
+        child: SingleChildScrollView(
+          child: SizedBox(
+            height: MediaQuery.of(context).size.height - MediaQuery.of(context).padding.top - MediaQuery.of(context).padding.bottom,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Text('You captured', style: TextStyle(color: Colors.white70, fontSize: 24)),
+                const SizedBox(height: 16),
+                Text('$_totalPhotos', style: const TextStyle(color: Colors.white, fontSize: 96, fontWeight: FontWeight.bold)),
+                const Text('Photos', style: TextStyle(color: Colors.white, fontSize: 32)),
+                const SizedBox(height: 32),
+                const Text('and', style: TextStyle(color: Colors.white70, fontSize: 20)),
+                const SizedBox(height: 16),
+                Text('$_totalVideos', style: const TextStyle(color: Colors.white, fontSize: 64, fontWeight: FontWeight.bold)),
+                const Text('Videos', style: TextStyle(color: Colors.white, fontSize: 24)),
+                const SizedBox(height: 32),
+                const Text('📸 🎬', style: TextStyle(fontSize: 40)),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -258,22 +268,27 @@ class _YearWrappedScreenState extends State<YearWrappedScreen> {
           colors: [Color(0xFFf093fb), Color(0xFFf5576c)],
         ),
       ),
-      child: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Text('Your busiest month was', style: TextStyle(color: Colors.white70, fontSize: 20)),
-            const SizedBox(height: 24),
-            const Text('🔥', style: TextStyle(fontSize: 60)),
-            const SizedBox(height: 16),
-            Text(_topMonth, style: const TextStyle(color: Colors.white, fontSize: 48, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-              decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(24)),
-              child: Text('$_topMonthCount memories captured!', style: const TextStyle(color: Colors.white, fontSize: 18)),
+      child: SafeArea(
+        child: SingleChildScrollView(
+          child: SizedBox(
+            height: MediaQuery.of(context).size.height - MediaQuery.of(context).padding.top - MediaQuery.of(context).padding.bottom,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Text('Your busiest month was', style: TextStyle(color: Colors.white70, fontSize: 20)),
+                const SizedBox(height: 24),
+                const Text('🔥', style: TextStyle(fontSize: 60)),
+                const SizedBox(height: 16),
+                Text(_topMonth, style: const TextStyle(color: Colors.white, fontSize: 48, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                  decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(24)),
+                  child: Text('$_topMonthCount memories captured!', style: const TextStyle(color: Colors.white, fontSize: 18)),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -289,32 +304,37 @@ class _YearWrappedScreenState extends State<YearWrappedScreen> {
           colors: [Color(0xFF24243e), Color(0xFF302b63)],
         ),
       ),
-      child: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Text('Your first memory of 2025', style: TextStyle(color: Colors.white70, fontSize: 18)),
-            const SizedBox(height: 24),
-            FutureBuilder<Uint8List?>(
-              future: _firstMemory!.thumbnailDataWithSize(const ThumbnailSize(400, 400)),
-              builder: (context, snapshot) {
-                if (!snapshot.hasData) return Container(width: 250, height: 250, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(20)));
-                return Container(
-                  width: 250, height: 250,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(20),
-                    image: DecorationImage(image: MemoryImage(snapshot.data!), fit: BoxFit.cover),
-                    boxShadow: [BoxShadow(color: Colors.black45, blurRadius: 30, offset: const Offset(0, 15))],
-                  ),
-                );
-              },
+      child: SafeArea(
+        child: SingleChildScrollView(
+          child: SizedBox(
+            height: MediaQuery.of(context).size.height - MediaQuery.of(context).padding.top - MediaQuery.of(context).padding.bottom,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Text('Your first memory of 2025', style: TextStyle(color: Colors.white70, fontSize: 18)),
+                const SizedBox(height: 24),
+                FutureBuilder<Uint8List?>(
+                  future: _firstMemory!.thumbnailDataWithSize(const ThumbnailSize(400, 400)),
+                  builder: (context, snapshot) {
+                    if (!snapshot.hasData) return Container(width: 250, height: 250, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(20)));
+                    return Container(
+                      width: 250, height: 250,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(20),
+                        image: DecorationImage(image: MemoryImage(snapshot.data!), fit: BoxFit.cover),
+                        boxShadow: [BoxShadow(color: Colors.black45, blurRadius: 30, offset: const Offset(0, 15))],
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: 24),
+                Text(
+                  '${_firstMemory!.createDateTime.day} ${_monthNames[_firstMemory!.createDateTime.month - 1]}',
+                  style: const TextStyle(color: Color(0xFFFFD700), fontSize: 24, fontWeight: FontWeight.bold),
+                ),
+              ],
             ),
-            const SizedBox(height: 24),
-            Text(
-              '${_firstMemory!.createDateTime.day} ${_monthNames[_firstMemory!.createDateTime.month - 1]}',
-              style: const TextStyle(color: Color(0xFFFFD700), fontSize: 24, fontWeight: FontWeight.bold),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -376,19 +396,24 @@ class _YearWrappedScreenState extends State<YearWrappedScreen> {
           colors: [Color(0xFFFFD700), Color(0xFFFF8C00)],
         ),
       ),
-      child: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Text('🎉', style: TextStyle(fontSize: 80)),
-            const SizedBox(height: 24),
-            const Text("That's a wrap!", style: TextStyle(color: Colors.black87, fontSize: 36, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 16),
-            Text('${_totalPhotos + _totalVideos} memories', style: const TextStyle(color: Colors.black54, fontSize: 20)),
-            Text('$_topMonth was your top month', style: const TextStyle(color: Colors.black54, fontSize: 16)),
-            const SizedBox(height: 48),
-            const Text("Here's to an amazing 2026! 🚀", style: TextStyle(color: Colors.black87, fontSize: 18)),
-          ],
+      child: SafeArea(
+        child: SingleChildScrollView(
+          child: SizedBox(
+            height: MediaQuery.of(context).size.height - MediaQuery.of(context).padding.top - MediaQuery.of(context).padding.bottom,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Text('🎉', style: TextStyle(fontSize: 80)),
+                const SizedBox(height: 24),
+                const Text("That's a wrap!", style: TextStyle(color: Colors.black87, fontSize: 36, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 16),
+                Text('${_totalPhotos + _totalVideos} memories', style: const TextStyle(color: Colors.black54, fontSize: 20)),
+                Text('$_topMonth was your top month', style: const TextStyle(color: Colors.black54, fontSize: 16)),
+                const SizedBox(height: 48),
+                const Text("Here's to an amazing 2026! 🚀", style: TextStyle(color: Colors.black87, fontSize: 18)),
+              ],
+            ),
+          ),
         ),
       ),
     );

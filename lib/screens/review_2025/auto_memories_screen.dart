@@ -195,7 +195,7 @@ class _AutoMemoriesScreenState extends State<AutoMemoriesScreen> {
           const SizedBox(height: 24),
           const Text('Loading your 2025 memories...', style: TextStyle(color: Colors.white70, fontSize: 16)),
           const SizedBox(height: 8),
-          Text('Scanning your photos & videos', style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 13)),
+          Text('Scanning your photos & videos', style: TextStyle(color: Colors.white.withOpacity(0.3), fontSize: 13)),
         ],
       ),
     );
@@ -208,7 +208,7 @@ class _AutoMemoriesScreenState extends State<AutoMemoriesScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.photo_library_outlined, size: 80, color: Colors.white.withValues(alpha: 0.3)),
+            Icon(Icons.photo_library_outlined, size: 80, color: Colors.white.withOpacity(0.3)),
             const SizedBox(height: 24),
             Text(_errorMessage!, style: const TextStyle(color: Colors.white70, fontSize: 16), textAlign: TextAlign.center),
             const SizedBox(height: 24),
@@ -248,7 +248,7 @@ class _AutoMemoriesScreenState extends State<AutoMemoriesScreen> {
                 const Spacer(),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12)),
+                  decoration: BoxDecoration(color: Colors.white.withOpacity(0.3), borderRadius: BorderRadius.circular(12)),
                   child: Text('${_months.length} months', style: const TextStyle(color: Colors.white70, fontSize: 12)),
                 ),
               ],
@@ -301,7 +301,7 @@ class _AutoMemoriesScreenState extends State<AutoMemoriesScreen> {
       decoration: BoxDecoration(
         gradient: const LinearGradient(colors: [Color(0xFFFFD700), Color(0xFFFF8C00)]),
         borderRadius: BorderRadius.circular(20),
-        boxShadow: [BoxShadow(color: const Color(0xFFFFD700).withValues(alpha: 0.3), blurRadius: 20, offset: const Offset(0, 10))],
+        boxShadow: [BoxShadow(color: const Color(0xFFFFD700).withOpacity(0.3), blurRadius: 20, offset: const Offset(0, 10))],
       ),
       child: Column(
         children: [
@@ -417,9 +417,9 @@ class _AutoMemoriesScreenState extends State<AutoMemoriesScreen> {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.05),
+        color: Colors.white.withOpacity(0.3),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
+        border: Border.all(color: color.withOpacity(0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -428,7 +428,7 @@ class _AutoMemoriesScreenState extends State<AutoMemoriesScreen> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              gradient: LinearGradient(colors: [color, color.withValues(alpha: 0.7)]),
+              gradient: LinearGradient(colors: [color, color.withOpacity(0.3)]),
               borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
             ),
             child: Row(
@@ -465,6 +465,7 @@ class _AutoMemoriesScreenState extends State<AutoMemoriesScreen> {
                 itemCount: assets.length.clamp(0, 10),
                 itemBuilder: (context, index) {
                   final asset = assets[index];
+                  final assetDate = asset.createDateTime;
                   return Padding(
                     padding: const EdgeInsets.only(right: 8),
                     child: FutureBuilder<Uint8List?>(
@@ -473,7 +474,7 @@ class _AutoMemoriesScreenState extends State<AutoMemoriesScreen> {
                         if (!snapshot.hasData) {
                           return Container(
                             width: 100, height: 100,
-                            decoration: BoxDecoration(color: color.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(12)),
+                            decoration: BoxDecoration(color: color.withOpacity(0.3), borderRadius: BorderRadius.circular(12)),
                           );
                         }
                         return GestureDetector(
@@ -484,12 +485,37 @@ class _AutoMemoriesScreenState extends State<AutoMemoriesScreen> {
                               borderRadius: BorderRadius.circular(12),
                               image: DecorationImage(image: MemoryImage(snapshot.data!), fit: BoxFit.cover),
                             ),
-                            child: asset.type == AssetType.video
-                                ? Container(
+                            child: Stack(
+                              children: [
+                                if (asset.type == AssetType.video)
+                                  Container(
                                     decoration: BoxDecoration(color: Colors.black38, borderRadius: BorderRadius.circular(12)),
-                                    child: const Icon(Icons.play_circle_fill, color: Colors.white, size: 36),
-                                  )
-                                : null,
+                                    child: const Center(child: Icon(Icons.play_circle_fill, color: Colors.white, size: 36)),
+                                  ),
+                                // Date overlay showing when photo was taken
+                                Positioned(
+                                  bottom: 0,
+                                  left: 0,
+                                  right: 0,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                                    decoration: BoxDecoration(
+                                      gradient: LinearGradient(
+                                        begin: Alignment.topCenter,
+                                        end: Alignment.bottomCenter,
+                                        colors: [Colors.transparent, Colors.black.withOpacity(0.3)],
+                                      ),
+                                      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(12)),
+                                    ),
+                                    child: Text(
+                                      '${assetDate.day} ${_monthNames[assetDate.month - 1].substring(0, 3)}',
+                                      style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         );
                       },
@@ -508,7 +534,7 @@ class _AutoMemoriesScreenState extends State<AutoMemoriesScreen> {
                 onTap: () => _showMonthGallery(monthKey, assets),
                 child: Container(
                   padding: const EdgeInsets.symmetric(vertical: 10),
-                  decoration: BoxDecoration(color: color.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(12)),
+                  decoration: BoxDecoration(color: color.withOpacity(0.3), borderRadius: BorderRadius.circular(12)),
                   child: Center(
                     child: Text('View all ${assets.length} memories →', style: TextStyle(color: color, fontWeight: FontWeight.w600)),
                   ),
@@ -641,3 +667,4 @@ class _MonthGalleryScreen extends StatelessWidget {
     );
   }
 }
+

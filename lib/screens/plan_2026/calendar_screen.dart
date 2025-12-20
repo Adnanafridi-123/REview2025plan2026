@@ -56,7 +56,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           'View your schedule',
                           style: TextStyle(
                             fontSize: 14,
-                            color: AppTheme.textWhite.withValues(alpha: 0.7),
+                            color: AppTheme.textWhite.withOpacity( 0.7),
                           ),
                         ),
                         const SizedBox(height: 20),
@@ -100,7 +100,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
+            color: Colors.black.withOpacity( 0.05),
             blurRadius: 15,
             offset: const Offset(0, 5),
           ),
@@ -253,7 +253,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           color: isSelected
                               ? AppTheme.primaryOrange
                               : isToday
-                                  ? AppTheme.primaryOrange.withValues(alpha: 0.2)
+                                  ? AppTheme.primaryOrange.withOpacity( 0.2)
                                   : Colors.transparent,
                           shape: BoxShape.circle,
                           border: hasGoalDeadline && !isSelected
@@ -323,7 +323,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
+            color: Colors.black.withOpacity( 0.05),
             blurRadius: 15,
             offset: const Offset(0, 5),
           ),
@@ -386,7 +386,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: AppTheme.primaryPurple.withValues(alpha: 0.15),
+                    color: AppTheme.primaryPurple.withOpacity( 0.15),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
@@ -416,12 +416,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
-                        categoryColor.withValues(alpha: 0.15),
-                        categoryColor.withValues(alpha: 0.05),
+                        categoryColor.withOpacity( 0.15),
+                        categoryColor.withOpacity( 0.05),
                       ],
                     ),
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: categoryColor.withValues(alpha: 0.3)),
+                    border: Border.all(color: categoryColor.withOpacity( 0.3)),
                   ),
                   child: Row(
                     children: [
@@ -470,7 +470,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                                   decoration: BoxDecoration(
-                                    color: categoryColor.withValues(alpha: 0.2),
+                                    color: categoryColor.withOpacity( 0.2),
                                     borderRadius: BorderRadius.circular(6),
                                   ),
                                   child: Text(
@@ -570,12 +570,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: isCompleted
-                      ? categoryColor.withValues(alpha: 0.1)
+                      ? categoryColor.withOpacity( 0.1)
                       : Colors.grey[50],
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
                     color: isCompleted
-                        ? categoryColor.withValues(alpha: 0.3)
+                        ? categoryColor.withOpacity( 0.3)
                         : Colors.grey[200]!,
                   ),
                 ),
@@ -585,7 +585,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       width: 36,
                       height: 36,
                       decoration: BoxDecoration(
-                        color: isCompleted ? categoryColor : categoryColor.withValues(alpha: 0.15),
+                        color: isCompleted ? categoryColor : categoryColor.withOpacity( 0.15),
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: isCompleted

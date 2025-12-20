@@ -143,7 +143,7 @@ class _ManualVideoScreenState extends State<ManualVideoScreen> with TickerProvid
                   margin: const EdgeInsets.only(bottom: 12),
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: isSelected ? const Color(0xFFFFD700).withValues(alpha: 0.2) : Colors.white.withValues(alpha: 0.05),
+                    color: isSelected ? const Color(0xFFFFD700).withOpacity( 0.2) : Colors.white.withOpacity( 0.05),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: isSelected ? const Color(0xFFFFD700) : Colors.transparent,
@@ -660,9 +660,9 @@ class _ManualVideoScreenState extends State<ManualVideoScreen> with TickerProvid
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(Icons.photo_library_outlined, size: 64, color: Colors.white.withValues(alpha: 0.3)),
+                            Icon(Icons.photo_library_outlined, size: 64, color: Colors.white.withOpacity( 0.3)),
                             const SizedBox(height: 16),
-                            Text('No photos found', style: TextStyle(color: Colors.white.withValues(alpha: 0.5))),
+                            Text('No photos found', style: TextStyle(color: Colors.white.withOpacity( 0.5))),
                           ],
                         ),
                       )
@@ -754,10 +754,10 @@ class _ManualVideoScreenState extends State<ManualVideoScreen> with TickerProvid
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  Colors.black.withValues(alpha: 0.4),
+                  Colors.black.withOpacity( 0.4),
                   Colors.transparent,
                   Colors.transparent,
-                  Colors.black.withValues(alpha: 0.7),
+                  Colors.black.withOpacity( 0.7),
                 ],
                 stops: const [0.0, 0.2, 0.6, 1.0],
               ),
@@ -879,7 +879,7 @@ class _ManualVideoScreenState extends State<ManualVideoScreen> with TickerProvid
                               shape: BoxShape.circle,
                               boxShadow: [
                                 BoxShadow(
-                                  color: (_isPlaying ? const Color(0xFFFFD700) : const Color(0xFF4CAF50)).withValues(alpha: 0.5),
+                                  color: (_isPlaying ? const Color(0xFFFFD700) : const Color(0xFF4CAF50)).withOpacity( 0.5),
                                   blurRadius: 20,
                                   spreadRadius: 2,
                                 ),
@@ -956,7 +956,7 @@ class _ManualVideoScreenState extends State<ManualVideoScreen> with TickerProvid
         height: size,
         decoration: BoxDecoration(
           color: isActive 
-              ? const Color(0xFFFFD700).withValues(alpha: 0.3) 
+              ? const Color(0xFFFFD700).withOpacity( 0.3) 
               : (isPrimary ? const Color(0xFFFFD700) : Colors.white24),
           shape: BoxShape.circle,
           border: isActive ? Border.all(color: const Color(0xFFFFD700), width: 2) : null,
@@ -1033,7 +1033,7 @@ class _PhotoTileState extends State<_PhotoTile> {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(color: const Color(0xFFFFD700), width: 3),
-                color: Colors.black.withValues(alpha: 0.3),
+                color: Colors.black.withOpacity( 0.3),
               ),
             ),
           
@@ -1103,7 +1103,7 @@ class _VideoGenerationDialogState extends State<_VideoGenerationDialog> {
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFFFFD700).withValues(alpha: 0.3),
+              color: const Color(0xFFFFD700).withOpacity( 0.3),
               blurRadius: 20,
               spreadRadius: 2,
             ),

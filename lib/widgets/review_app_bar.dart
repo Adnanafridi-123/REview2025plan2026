@@ -115,7 +115,7 @@ class FilterChipRow extends StatelessWidget {
               decoration: BoxDecoration(
                 color: isSelected 
                     ? activeColor 
-                    : Colors.white.withValues(alpha: 0.15),
+                    : Colors.white.withOpacity( 0.15),
                 borderRadius: BorderRadius.circular(25),
               ),
               child: Text(
@@ -173,7 +173,7 @@ class MonthFilterRow extends StatelessWidget {
               decoration: BoxDecoration(
                 color: isSelected 
                     ? AppTheme.iconPurple 
-                    : Colors.white.withValues(alpha: 0.15),
+                    : Colors.white.withOpacity( 0.15),
                 borderRadius: BorderRadius.circular(25),
               ),
               child: Text(
@@ -215,13 +215,13 @@ class ReviewEmptyState extends StatelessWidget {
             width: 120,
             height: 120,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.1),
+              color: Colors.white.withOpacity( 0.1),
               shape: BoxShape.circle,
             ),
             child: Icon(
               icon,
               size: 60,
-              color: AppTheme.textWhite.withValues(alpha: 0.5),
+              color: AppTheme.textWhite.withOpacity( 0.5),
             ),
           ),
           const SizedBox(height: 24),
@@ -239,7 +239,7 @@ class ReviewEmptyState extends StatelessWidget {
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 14,
-              color: AppTheme.textWhite.withValues(alpha: 0.7),
+              color: AppTheme.textWhite.withOpacity( 0.7),
             ),
           ),
         ],

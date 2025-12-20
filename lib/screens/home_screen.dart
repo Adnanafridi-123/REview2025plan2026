@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../utils/app_theme.dart';
+import '../utils/ux_helpers.dart';
 import '../providers/app_provider.dart';
 import '../providers/media_cache_provider.dart';
 import 'review_2025/review_menu_screen.dart';
 import 'plan_2026/plan_menu_screen.dart';
+import 'settings_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -55,35 +58,60 @@ class _HomeScreenState extends State<HomeScreen> {
                 children: [
                   // ===== FIXED HEADER (Not scrollable) =====
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+                    padding: EdgeInsets.fromLTRB(18.w, 18.h, 18.w, 0),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Top Header Row with Dark/Light Mode Toggle
+                        // Top Header Row with Dark/Light Mode Toggle and Settings
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
                               'Your 2025',
                               style: TextStyle(
-                                fontSize: 14,
-                                color: Colors.white.withValues(alpha: 0.7),
+                                fontSize: 13.sp,
+                                color: Colors.white.withOpacity( 0.7),
                               ),
                             ),
-                            // Dark/Light Mode Toggle Button
-                            GestureDetector(
-                              onTap: () => provider.toggleDarkMode(),
+                            Row(
+                              children: [
+                                // Settings Button
+                                TapScaleButton(
+                                  onTap: () => Navigator.push(
+                                    context,
+                                    UXHelpers.slideRightRoute(const SettingsScreen()),
+                                  ),
+                                  child: Container(
+                                    padding: EdgeInsets.all(10.w),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white.withOpacity( 0.15),
+                                      borderRadius: BorderRadius.circular(12.r),
+                                    ),
+                                    child: Icon(
+                                      Icons.settings_outlined,
+                                      color: Colors.white,
+                                      size: 20.sp,
+                                    ),
+                                  ),
+                                ),
+                                SizedBox(width: 10.w),
+                                // Dark/Light Mode Toggle Button
+                                TapScaleButton(
+                                  onTap: () {
+                                    UXHelpers.lightTap();
+                                    provider.toggleDarkMode();
+                                  },
                               child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
                                 decoration: BoxDecoration(
                                   color: isDarkMode 
-                                      ? const Color(0xFFFFD700).withValues(alpha: 0.2)
-                                      : Colors.white.withValues(alpha: 0.15),
-                                  borderRadius: BorderRadius.circular(25),
+                                      ? const Color(0xFFFFD700).withOpacity( 0.2)
+                                      : Colors.white.withOpacity( 0.15),
+                                  borderRadius: BorderRadius.circular(20.r),
                                   border: Border.all(
                                     color: isDarkMode 
-                                        ? const Color(0xFFFFD700).withValues(alpha: 0.5)
-                                        : Colors.white.withValues(alpha: 0.3),
+                                        ? const Color(0xFFFFD700).withOpacity( 0.5)
+                                        : Colors.white.withOpacity( 0.3),
                                     width: 1.5,
                                   ),
                                 ),
@@ -97,9 +125,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                       color: isDarkMode 
                                           ? const Color(0xFFFFD700) 
                                           : Colors.white,
-                                      size: 20,
+                                      size: 18.sp,
                                     ),
-                                    const SizedBox(width: 8),
+                                    SizedBox(width: 6.w),
                                     Text(
                                       isDarkMode ? 'Light' : 'Dark',
                                       style: TextStyle(
@@ -107,67 +135,69 @@ class _HomeScreenState extends State<HomeScreen> {
                                             ? const Color(0xFFFFD700)
                                             : Colors.white,
                                         fontWeight: FontWeight.w600,
-                                        fontSize: 13,
+                                        fontSize: 12.sp,
                                       ),
                                     ),
                                   ],
                                 ),
                               ),
+                                ),
+                              ],
                             ),
                           ],
                         ),
-                        const SizedBox(height: 8),
+                        SizedBox(height: 6.h),
                         // Main Title - App Name (FIXED - won't scroll)
                         Text(
                           'Review 2025',
                           style: TextStyle(
-                            fontSize: 36,
+                            fontSize: 32.sp,
                             fontWeight: FontWeight.bold,
                             color: isDarkMode ? const Color(0xFFFFD700) : AppTheme.textYellow,
                           ),
                         ),
-                        const Text(
+                        Text(
                           '& Plan 2026',
                           style: TextStyle(
-                            fontSize: 32,
+                            fontSize: 28.sp,
                             fontWeight: FontWeight.bold,
                             color: Colors.white,
                           ),
                         ),
-                        const SizedBox(height: 4),
+                        SizedBox(height: 4.h),
                         // Subtitle
                         Text(
                           'Reflect on your memories & plan your future',
                           style: TextStyle(
-                            fontSize: 14,
-                            color: Colors.white.withValues(alpha: 0.8),
+                            fontSize: 13.sp,
+                            color: Colors.white.withOpacity( 0.8),
                           ),
                         ),
                       ],
                     ),
                   ),
                   
-                  const SizedBox(height: 20),
+                  SizedBox(height: 18.h),
                   
                   // ===== SCROLLABLE CONTENT =====
                   Expanded(
                     child: SingleChildScrollView(
                       physics: const BouncingScrollPhysics(),
-                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                      padding: EdgeInsets.fromLTRB(18.w, 0, 18.w, 18.h),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           // Review 2025 Card
                           _buildReview2025Card(context, isDarkMode),
-                          const SizedBox(height: 16),
+                          SizedBox(height: 14.h),
                           
                           // Plan 2026 Card
                           _buildPlan2026Card(context, isDarkMode),
-                          const SizedBox(height: 24),
+                          SizedBox(height: 20.h),
                           
                           // Quick Stats Section - Real Data
                           _buildQuickStatsSection(context, isDarkMode, provider),
-                          const SizedBox(height: 20),
+                          SizedBox(height: 16.h),
                         ],
                       ),
                     ),
@@ -183,14 +213,14 @@ class _HomeScreenState extends State<HomeScreen> {
 
   // Review 2025 Card - Pink gradient with camera icon
   Widget _buildReview2025Card(BuildContext context, bool isDarkMode) {
-    return GestureDetector(
+    return TapScaleButton(
       onTap: () => Navigator.push(
         context,
-        MaterialPageRoute(builder: (_) => const ReviewMenuScreen()),
+        UXHelpers.slideRightRoute(const ReviewMenuScreen()),
       ),
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(20),
+        padding: EdgeInsets.all(18.w),
         decoration: BoxDecoration(
           gradient: isDarkMode 
               ? const LinearGradient(
@@ -203,10 +233,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   end: Alignment.centerRight,
                   colors: [Color(0xFFE8A0B5), Color(0xFFF5C5D0)],
                 ),
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(22.r),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.2),
+              color: Colors.black.withOpacity( 0.2),
               blurRadius: 15,
               offset: const Offset(0, 8),
             ),
@@ -216,44 +246,44 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             // Camera Icon Box
             Container(
-              width: 70,
-              height: 70,
+              width: 60.w,
+              height: 60.w,
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(14.r),
               ),
-              child: const Center(
-                child: Text('📸', style: TextStyle(fontSize: 36)),
+              child: Center(
+                child: Text('📸', style: TextStyle(fontSize: 32.sp)),
               ),
             ),
-            const SizedBox(width: 20),
+            SizedBox(width: 16.w),
             // Text Content
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'Review',
                     style: TextStyle(
-                      fontSize: 24,
+                      fontSize: 22.sp,
                       fontWeight: FontWeight.bold,
                       color: Colors.white,
                     ),
                   ),
-                  const Text(
+                  Text(
                     '2025',
                     style: TextStyle(
-                      fontSize: 24,
+                      fontSize: 22.sp,
                       fontWeight: FontWeight.bold,
                       color: Colors.white,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  SizedBox(height: 3.h),
                   Text(
                     'Explore your memories',
                     style: TextStyle(
-                      fontSize: 13,
-                      color: Colors.white.withValues(alpha: 0.9),
+                      fontSize: 12.sp,
+                      color: Colors.white.withOpacity( 0.9),
                     ),
                   ),
                 ],
@@ -261,16 +291,16 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             // Arrow Button
             Container(
-              width: 44,
-              height: 44,
+              width: 40.w,
+              height: 40.w,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.3),
-                borderRadius: BorderRadius.circular(12),
+                color: Colors.white.withOpacity( 0.3),
+                borderRadius: BorderRadius.circular(10.r),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.arrow_forward,
                 color: Colors.white,
-                size: 22,
+                size: 20.sp,
               ),
             ),
           ],
@@ -281,14 +311,14 @@ class _HomeScreenState extends State<HomeScreen> {
 
   // Plan 2026 Card - Green gradient with target icon
   Widget _buildPlan2026Card(BuildContext context, bool isDarkMode) {
-    return GestureDetector(
+    return TapScaleButton(
       onTap: () => Navigator.push(
         context,
-        MaterialPageRoute(builder: (_) => const PlanMenuScreen()),
+        UXHelpers.slideRightRoute(const PlanMenuScreen()),
       ),
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(20),
+        padding: EdgeInsets.all(18.w),
         decoration: BoxDecoration(
           gradient: isDarkMode 
               ? const LinearGradient(
@@ -301,10 +331,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   end: Alignment.centerRight,
                   colors: [Color(0xFF4ECDC4), Color(0xFF7BDDC8)],
                 ),
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(22.r),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.2),
+              color: Colors.black.withOpacity( 0.2),
               blurRadius: 15,
               offset: const Offset(0, 8),
             ),
@@ -314,36 +344,36 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             // Target Icon Box
             Container(
-              width: 70,
-              height: 70,
+              width: 60.w,
+              height: 60.w,
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(14.r),
               ),
-              child: const Center(
-                child: Text('🎯', style: TextStyle(fontSize: 36)),
+              child: Center(
+                child: Text('🎯', style: TextStyle(fontSize: 32.sp)),
               ),
             ),
-            const SizedBox(width: 20),
+            SizedBox(width: 16.w),
             // Text Content
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'Plan 2026',
                     style: TextStyle(
-                      fontSize: 24,
+                      fontSize: 22.sp,
                       fontWeight: FontWeight.bold,
                       color: Colors.white,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  SizedBox(height: 3.h),
                   Text(
                     'Set goals & build habits',
                     style: TextStyle(
-                      fontSize: 13,
-                      color: Colors.white.withValues(alpha: 0.9),
+                      fontSize: 12.sp,
+                      color: Colors.white.withOpacity( 0.9),
                     ),
                   ),
                 ],
@@ -351,16 +381,16 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             // Arrow Button
             Container(
-              width: 44,
-              height: 44,
+              width: 40.w,
+              height: 40.w,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.3),
-                borderRadius: BorderRadius.circular(12),
+                color: Colors.white.withOpacity( 0.3),
+                borderRadius: BorderRadius.circular(10.r),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.arrow_forward,
                 color: Colors.white,
-                size: 22,
+                size: 20.sp,
               ),
             ),
           ],
@@ -407,7 +437,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 else
                   Icon(
                     Icons.check_circle,
-                    color: Colors.greenAccent.withValues(alpha: 0.8),
+                    color: Colors.greenAccent.withOpacity( 0.8),
                     size: 18,
                   ),
               ],
@@ -416,7 +446,7 @@ class _HomeScreenState extends State<HomeScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.15),
+                color: Colors.white.withOpacity( 0.15),
                 borderRadius: BorderRadius.circular(20),
               ),
               child: const Text(
@@ -513,11 +543,11 @@ class _QuickStatCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: isDarkMode 
-            ? Colors.white.withValues(alpha: 0.08)
-            : Colors.white.withValues(alpha: 0.12),
+            ? Colors.white.withOpacity( 0.08)
+            : Colors.white.withOpacity( 0.12),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.1),
+          color: Colors.white.withOpacity( 0.1),
           width: 1,
         ),
       ),
@@ -529,7 +559,7 @@ class _QuickStatCard extends StatelessWidget {
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: iconColor.withValues(alpha: 0.2),
+              color: iconColor.withOpacity( 0.2),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(icon, color: iconColor, size: 24),
@@ -550,7 +580,7 @@ class _QuickStatCard extends StatelessWidget {
             label,
             style: TextStyle(
               fontSize: 13,
-              color: Colors.white.withValues(alpha: 0.7),
+              color: Colors.white.withOpacity( 0.7),
             ),
           ),
         ],

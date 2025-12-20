@@ -388,10 +388,10 @@ class GlassCard extends StatelessWidget {
     return Container(
       padding: padding ?? const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: (color ?? Colors.white).withValues(alpha: opacity),
+        color: (color ?? Colors.white).withOpacity( opacity),
         borderRadius: BorderRadius.circular(borderRadius ?? AppTheme.cardBorderRadius),
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.15),
+          color: Colors.white.withOpacity( 0.15),
           width: 1,
         ),
       ),

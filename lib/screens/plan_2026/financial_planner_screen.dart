@@ -109,7 +109,7 @@ class _FinancialPlannerScreenState extends State<FinancialPlannerScreen> with Si
                   'Plan your financial success for 2026',
                   style: TextStyle(
                     fontSize: 12,
-                    color: Colors.white.withValues(alpha: 0.7),
+                    color: Colors.white.withOpacity( 0.7),
                   ),
                 ),
               ],
@@ -125,7 +125,7 @@ class _FinancialPlannerScreenState extends State<FinancialPlannerScreen> with Si
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.1),
+        color: Colors.white.withOpacity( 0.1),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white24),
       ),
@@ -164,7 +164,7 @@ class _FinancialPlannerScreenState extends State<FinancialPlannerScreen> with Si
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF4CAF50).withValues(alpha: 0.3),
+            color: const Color(0xFF4CAF50).withOpacity( 0.3),
             blurRadius: 20,
             offset: const Offset(0, 10),
           ),
@@ -179,7 +179,7 @@ class _FinancialPlannerScreenState extends State<FinancialPlannerScreen> with Si
                 Text(
                   'Total Saved',
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.8),
+                    color: Colors.white.withOpacity( 0.8),
                     fontSize: 14,
                   ),
                 ),
@@ -198,7 +198,7 @@ class _FinancialPlannerScreenState extends State<FinancialPlannerScreen> with Si
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.2),
+                        color: Colors.white.withOpacity( 0.2),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
@@ -210,7 +210,7 @@ class _FinancialPlannerScreenState extends State<FinancialPlannerScreen> with Si
                     Text(
                       '${_goals.length} goals',
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.8),
+                        color: Colors.white.withOpacity( 0.8),
                         fontSize: 12,
                       ),
                     ),
@@ -232,7 +232,7 @@ class _FinancialPlannerScreenState extends State<FinancialPlannerScreen> with Si
               ),
             ),
             progressColor: Colors.white,
-            backgroundColor: Colors.white.withValues(alpha: 0.2),
+            backgroundColor: Colors.white.withOpacity( 0.2),
             circularStrokeCap: CircularStrokeCap.round,
           ),
         ],
@@ -244,7 +244,7 @@ class _FinancialPlannerScreenState extends State<FinancialPlannerScreen> with Si
     return Container(
       margin: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.1),
+        color: Colors.white.withOpacity( 0.1),
         borderRadius: BorderRadius.circular(16),
       ),
       child: TabBar(
@@ -290,7 +290,7 @@ class _FinancialPlannerScreenState extends State<FinancialPlannerScreen> with Si
             width: 100,
             height: 100,
             decoration: BoxDecoration(
-              color: const Color(0xFF4CAF50).withValues(alpha: 0.2),
+              color: const Color(0xFF4CAF50).withOpacity( 0.2),
               shape: BoxShape.circle,
             ),
             child: const Icon(
@@ -313,7 +313,7 @@ class _FinancialPlannerScreenState extends State<FinancialPlannerScreen> with Si
             'Start planning your financial future\nfor 2026',
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.7),
+              color: Colors.white.withOpacity( 0.7),
             ),
           ),
           const SizedBox(height: 32),
@@ -351,9 +351,9 @@ class _FinancialPlannerScreenState extends State<FinancialPlannerScreen> with Si
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.05),
+        color: Colors.white.withOpacity( 0.05),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
+        border: Border.all(color: color.withOpacity( 0.3)),
       ),
       child: Material(
         color: Colors.transparent,
@@ -371,7 +371,7 @@ class _FinancialPlannerScreenState extends State<FinancialPlannerScreen> with Si
                     Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: color.withValues(alpha: 0.2),
+                        color: color.withOpacity( 0.2),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Icon(
@@ -417,7 +417,7 @@ class _FinancialPlannerScreenState extends State<FinancialPlannerScreen> with Si
                         Text(
                           '${goal.daysRemaining} days left',
                           style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.6),
+                            color: Colors.white.withOpacity( 0.6),
                             fontSize: 11,
                           ),
                         ),
@@ -430,7 +430,7 @@ class _FinancialPlannerScreenState extends State<FinancialPlannerScreen> with Si
                   borderRadius: BorderRadius.circular(8),
                   child: LinearProgressIndicator(
                     value: (progress / 100).clamp(0, 1),
-                    backgroundColor: Colors.white.withValues(alpha: 0.1),
+                    backgroundColor: Colors.white.withOpacity( 0.1),
                     valueColor: AlwaysStoppedAnimation(color),
                     minHeight: 8,
                   ),
@@ -449,7 +449,7 @@ class _FinancialPlannerScreenState extends State<FinancialPlannerScreen> with Si
                     Text(
                       'of $symbol ${_formatNumber(goal.targetAmount)}',
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.6),
+                        color: Colors.white.withOpacity( 0.6),
                       ),
                     ),
                   ],
@@ -458,7 +458,7 @@ class _FinancialPlannerScreenState extends State<FinancialPlannerScreen> with Si
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.05),
+                    color: Colors.white.withOpacity( 0.05),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Row(
@@ -467,13 +467,13 @@ class _FinancialPlannerScreenState extends State<FinancialPlannerScreen> with Si
                       Icon(
                         Icons.calendar_today,
                         size: 12,
-                        color: Colors.white.withValues(alpha: 0.6),
+                        color: Colors.white.withOpacity( 0.6),
                       ),
                       const SizedBox(width: 6),
                       Text(
                         'Save $symbol ${_formatNumber(goal.monthlySavingsNeeded)}/month',
                         style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.7),
+                          color: Colors.white.withOpacity( 0.7),
                           fontSize: 11,
                         ),
                       ),
@@ -493,7 +493,7 @@ class _FinancialPlannerScreenState extends State<FinancialPlannerScreen> with Si
       return Center(
         child: Text(
           'Add goals to see analytics',
-          style: TextStyle(color: Colors.white.withValues(alpha: 0.7)),
+          style: TextStyle(color: Colors.white.withOpacity( 0.7)),
         ),
       );
     }
@@ -597,7 +597,7 @@ class _FinancialPlannerScreenState extends State<FinancialPlannerScreen> with Si
             Text(
               typeInfo['name'] as String,
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.8),
+                color: Colors.white.withOpacity( 0.8),
                 fontSize: 12,
               ),
             ),
@@ -618,7 +618,7 @@ class _FinancialPlannerScreenState extends State<FinancialPlannerScreen> with Si
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.05),
+        color: Colors.white.withOpacity( 0.05),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -696,10 +696,10 @@ class _FinancialPlannerScreenState extends State<FinancialPlannerScreen> with Si
           margin: const EdgeInsets.only(bottom: 12),
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Color(tip['color'] as int).withValues(alpha: 0.1),
+            color: Color(tip['color'] as int).withOpacity( 0.1),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: Color(tip['color'] as int).withValues(alpha: 0.3),
+              color: Color(tip['color'] as int).withOpacity( 0.3),
             ),
           ),
           child: Row(
@@ -707,7 +707,7 @@ class _FinancialPlannerScreenState extends State<FinancialPlannerScreen> with Si
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: Color(tip['color'] as int).withValues(alpha: 0.2),
+                  color: Color(tip['color'] as int).withOpacity( 0.2),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(
@@ -732,7 +732,7 @@ class _FinancialPlannerScreenState extends State<FinancialPlannerScreen> with Si
                     Text(
                       tip['description'] as String,
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.7),
+                        color: Colors.white.withOpacity( 0.7),
                         fontSize: 13,
                       ),
                     ),
@@ -810,16 +810,16 @@ class _FinancialPlannerScreenState extends State<FinancialPlannerScreen> with Si
                   style: const TextStyle(color: Colors.white),
                   decoration: InputDecoration(
                     labelText: 'Goal Name',
-                    labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.7)),
+                    labelStyle: TextStyle(color: Colors.white.withOpacity( 0.7)),
                     hintText: 'e.g., Emergency Fund, New Car',
-                    hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.4)),
+                    hintStyle: TextStyle(color: Colors.white.withOpacity( 0.4)),
                     filled: true,
-                    fillColor: Colors.white.withValues(alpha: 0.1),
+                    fillColor: Colors.white.withOpacity( 0.1),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                       borderSide: BorderSide.none,
                     ),
-                    prefixIcon: Icon(Icons.label_outline, color: Colors.white.withValues(alpha: 0.7)),
+                    prefixIcon: Icon(Icons.label_outline, color: Colors.white.withOpacity( 0.7)),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -829,16 +829,16 @@ class _FinancialPlannerScreenState extends State<FinancialPlannerScreen> with Si
                   keyboardType: TextInputType.number,
                   decoration: InputDecoration(
                     labelText: 'Target Amount',
-                    labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.7)),
+                    labelStyle: TextStyle(color: Colors.white.withOpacity( 0.7)),
                     hintText: 'e.g., 100000',
-                    hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.4)),
+                    hintStyle: TextStyle(color: Colors.white.withOpacity( 0.4)),
                     filled: true,
-                    fillColor: Colors.white.withValues(alpha: 0.1),
+                    fillColor: Colors.white.withOpacity( 0.1),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                       borderSide: BorderSide.none,
                     ),
-                    prefixIcon: Icon(Icons.attach_money, color: Colors.white.withValues(alpha: 0.7)),
+                    prefixIcon: Icon(Icons.attach_money, color: Colors.white.withOpacity( 0.7)),
                     suffixText: _selectedCurrency,
                     suffixStyle: const TextStyle(color: Colors.white70),
                   ),
@@ -861,7 +861,7 @@ class _FinancialPlannerScreenState extends State<FinancialPlannerScreen> with Si
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                         decoration: BoxDecoration(
-                          color: isSelected ? color : color.withValues(alpha: 0.1),
+                          color: isSelected ? color : color.withOpacity( 0.1),
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
                             color: isSelected ? color : Colors.transparent,
@@ -906,12 +906,12 @@ class _FinancialPlannerScreenState extends State<FinancialPlannerScreen> with Si
                   child: Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.1),
+                      color: Colors.white.withOpacity( 0.1),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Row(
                       children: [
-                        Icon(Icons.calendar_today, color: Colors.white.withValues(alpha: 0.7)),
+                        Icon(Icons.calendar_today, color: Colors.white.withOpacity( 0.7)),
                         const SizedBox(width: 12),
                         Text(
                           'Deadline: ${selectedDeadline.day}/${selectedDeadline.month}/${selectedDeadline.year}',
@@ -999,7 +999,7 @@ class _FinancialPlannerScreenState extends State<FinancialPlannerScreen> with Si
             const SizedBox(height: 8),
             Text(
               'Current: $symbol ${_formatNumber(goal.currentAmount)} / $symbol ${_formatNumber(goal.targetAmount)}',
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.7)),
+              style: TextStyle(color: Colors.white.withOpacity( 0.7)),
             ),
             const SizedBox(height: 24),
             TextField(
@@ -1008,11 +1008,11 @@ class _FinancialPlannerScreenState extends State<FinancialPlannerScreen> with Si
               keyboardType: TextInputType.number,
               decoration: InputDecoration(
                 labelText: 'Add Amount',
-                labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.7)),
+                labelStyle: TextStyle(color: Colors.white.withOpacity( 0.7)),
                 hintText: 'Enter amount to add',
-                hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.4)),
+                hintStyle: TextStyle(color: Colors.white.withOpacity( 0.4)),
                 filled: true,
-                fillColor: Colors.white.withValues(alpha: 0.1),
+                fillColor: Colors.white.withOpacity( 0.1),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide: BorderSide.none,

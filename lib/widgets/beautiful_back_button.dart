@@ -31,30 +31,30 @@ class BeautifulBackButton extends StatelessWidget {
             end: Alignment.bottomRight,
             colors: isDarkMode
                 ? [
-                    const Color(0xFF6366F1).withValues(alpha: 0.3),
-                    const Color(0xFF8B5CF6).withValues(alpha: 0.2),
+                    const Color(0xFF6366F1).withOpacity( 0.3),
+                    const Color(0xFF8B5CF6).withOpacity( 0.2),
                   ]
                 : [
-                    Colors.white.withValues(alpha: 0.25),
-                    Colors.white.withValues(alpha: 0.15),
+                    Colors.white.withOpacity( 0.25),
+                    Colors.white.withOpacity( 0.15),
                   ],
           ),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: isDarkMode
-                ? Colors.white.withValues(alpha: 0.15)
-                : Colors.white.withValues(alpha: 0.3),
+                ? Colors.white.withOpacity( 0.15)
+                : Colors.white.withOpacity( 0.3),
             width: 1.5,
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.1),
+              color: Colors.black.withOpacity( 0.1),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
             if (!isDarkMode)
               BoxShadow(
-                color: Colors.white.withValues(alpha: 0.1),
+                color: Colors.white.withOpacity( 0.1),
                 blurRadius: 10,
                 offset: const Offset(0, -2),
               ),
@@ -71,7 +71,7 @@ class BeautifulBackButton extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12),
                 gradient: RadialGradient(
                   colors: [
-                    Colors.white.withValues(alpha: 0.1),
+                    Colors.white.withOpacity( 0.1),
                     Colors.transparent,
                   ],
                 ),
@@ -117,7 +117,7 @@ class LightBackButton extends StatelessWidget {
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.06),
+              color: Colors.black.withOpacity( 0.06),
               blurRadius: 12,
               offset: const Offset(0, 4),
             ),
@@ -162,7 +162,7 @@ class GradientBackButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: gradientColors.first.withValues(alpha: 0.4),
+              color: gradientColors.first.withOpacity( 0.4),
               blurRadius: 12,
               offset: const Offset(0, 4),
             ),

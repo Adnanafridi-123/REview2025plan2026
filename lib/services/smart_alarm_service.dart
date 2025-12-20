@@ -32,6 +32,33 @@ const String _isolatePortName = 'smart_alarm_port';
 // Hive box for storing scheduled alarms
 const String _alarmsBoxName = 'smart_alarms_storage';
 
+/// Available alarm sounds
+class AlarmSounds {
+  static const List<Map<String, String>> sounds = [
+    {'id': 'song1', 'name': '🔔 Classic Bell', 'file': 'song1.mp3'},
+    {'id': 'song2', 'name': '🎵 Gentle Chime', 'file': 'song2.mp3'},
+    {'id': 'song3', 'name': '⏰ Wake Up', 'file': 'song3.mp3'},
+    {'id': 'song4', 'name': '🎶 Soft Melody', 'file': 'song4.mp3'},
+    {'id': 'song5', 'name': '🚀 Energetic', 'file': 'song5.mp3'},
+  ];
+  
+  static String getFileName(String soundId) {
+    final sound = sounds.firstWhere(
+      (s) => s['id'] == soundId,
+      orElse: () => sounds[0],
+    );
+    return sound['file']!;
+  }
+  
+  static String getSoundName(String soundId) {
+    final sound = sounds.firstWhere(
+      (s) => s['id'] == soundId,
+      orElse: () => sounds[0],
+    );
+    return sound['name']!;
+  }
+}
+
 /// Alarm data model for persistence
 class SmartAlarm {
   final int id;
@@ -44,6 +71,7 @@ class SmartAlarm {
   final Duration? repeatInterval;
   final String? payload;
   final bool isActive;
+  final String? soundFile; // Custom alarm sound
 
   SmartAlarm({
     required this.id,
@@ -56,6 +84,7 @@ class SmartAlarm {
     this.repeatInterval,
     this.payload,
     this.isActive = true,
+    this.soundFile,
   });
 
   Map<String, dynamic> toJson() => {
@@ -69,6 +98,7 @@ class SmartAlarm {
     'repeatInterval': repeatInterval?.inMilliseconds,
     'payload': payload,
     'isActive': isActive,
+    'soundFile': soundFile,
   };
 
   factory SmartAlarm.fromJson(Map<String, dynamic> json) => SmartAlarm(
@@ -84,10 +114,12 @@ class SmartAlarm {
         : null,
     payload: json['payload'],
     isActive: json['isActive'] ?? true,
+    soundFile: json['soundFile'],
   );
 }
 
 /// Main Smart Alarm Service Class
+@pragma('vm:entry-point')
 class SmartAlarmService {
   static final SmartAlarmService _instance = SmartAlarmService._internal();
   factory SmartAlarmService() => _instance;
@@ -100,16 +132,16 @@ class SmartAlarmService {
   static ReceivePort? _receivePort;
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // NOTIFICATION CHANNELS
+  // NOTIFICATION CHANNELS - v4 with custom sound support
   // ═══════════════════════════════════════════════════════════════════════════
   
-  static const String _goalChannel = 'smart_goals_v3';
-  static const String _habitChannel = 'smart_habits_v3';
-  static const String _healthChannel = 'smart_health_v3';
-  static const String _financeChannel = 'smart_finance_v3';
-  static const String _motivationChannel = 'smart_motivation_v3';
-  static const String _deadlineChannel = 'smart_deadlines_v3';
-  static const String _customChannel = 'smart_custom_v3';
+  static const String _goalChannel = 'smart_goals_v4_sound';
+  static const String _habitChannel = 'smart_habits_v4_sound';
+  static const String _healthChannel = 'smart_health_v4_sound';
+  static const String _financeChannel = 'smart_finance_v4_sound';
+  static const String _motivationChannel = 'smart_motivation_v4_sound';
+  static const String _deadlineChannel = 'smart_deadlines_v4_sound';
+  static const String _customChannel = 'smart_custom_v4_sound';
 
   // Action IDs
   static const String actionDone = 'ACTION_DONE';
@@ -293,6 +325,7 @@ class SmartAlarmService {
         description: 'Smart reminders for your 2026 goals',
         importance: Importance.max,
         playSound: true,
+        sound: const RawResourceAndroidNotificationSound('song1'),
         enableVibration: true,
         vibrationPattern: Int64List.fromList([0, 500, 200, 500, 200, 500]),
         enableLights: true,
@@ -309,6 +342,7 @@ class SmartAlarmService {
         description: 'Daily habit tracking reminders',
         importance: Importance.max,
         playSound: true,
+        sound: const RawResourceAndroidNotificationSound('song1'),
         enableVibration: true,
         vibrationPattern: Int64List.fromList([0, 400, 200, 400]),
         enableLights: true,
@@ -323,8 +357,9 @@ class SmartAlarmService {
         _healthChannel,
         '💪 Health Reminders',
         description: 'Water, exercise, sleep & health reminders',
-        importance: Importance.high,
+        importance: Importance.max,
         playSound: true,
+        sound: const RawResourceAndroidNotificationSound('song1'),
         enableVibration: true,
         vibrationPattern: Int64List.fromList([0, 300, 200, 300]),
         enableLights: true,
@@ -339,8 +374,9 @@ class SmartAlarmService {
         _financeChannel,
         '💰 Finance Reminders',
         description: 'Budget, savings & financial goal reminders',
-        importance: Importance.high,
+        importance: Importance.max,
         playSound: true,
+        sound: const RawResourceAndroidNotificationSound('song1'),
         enableVibration: true,
         enableLights: true,
         ledColor: const Color(0xFFF59E0B),
@@ -354,8 +390,10 @@ class SmartAlarmService {
         _motivationChannel,
         '⭐ Daily Motivation',
         description: 'Inspirational quotes & motivation',
-        importance: Importance.defaultImportance,
+        importance: Importance.max,
         playSound: true,
+        sound: const RawResourceAndroidNotificationSound('song1'),
+        enableVibration: true,
         enableLights: true,
         ledColor: const Color(0xFFFFD700),
         showBadge: true,
@@ -370,6 +408,7 @@ class SmartAlarmService {
         description: 'Urgent deadline notifications',
         importance: Importance.max,
         playSound: true,
+        sound: const RawResourceAndroidNotificationSound('song1'),
         enableVibration: true,
         vibrationPattern: Int64List.fromList([0, 1000, 500, 1000, 500, 1000]),
         enableLights: true,
@@ -383,9 +422,10 @@ class SmartAlarmService {
       AndroidNotificationChannel(
         _customChannel,
         '🔔 Custom Reminders',
-        description: 'Custom scheduled reminders',
-        importance: Importance.high,
+        description: 'Custom scheduled reminders with alarm sound',
+        importance: Importance.max,
         playSound: true,
+        sound: const RawResourceAndroidNotificationSound('song1'),
         enableVibration: true,
         vibrationPattern: Int64List.fromList([0, 400, 200, 400]),
         enableLights: true,
@@ -488,6 +528,7 @@ class SmartAlarmService {
   }
 
   /// Show notification from background
+  @pragma('vm:entry-point')
   static Future<void> _showBackgroundNotification(int alarmId) async {
     // Initialize notifications if needed (for background execution)
     const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
@@ -770,14 +811,17 @@ class SmartAlarmService {
     return result;
   }
 
-  /// Schedule Health Reminders (Water, Exercise, Sleep)
+  /// Schedule Health Reminders (Water, Exercise, Sleep) with alarm sounds
   Future<void> scheduleHealthReminders({
     bool water = true,
     bool exercise = false,
     TimeOfDay? exerciseTime,
     bool sleep = false,
     TimeOfDay? bedtime,
+    String? soundId,
   }) async {
+    final soundFile = soundId != null ? AlarmSounds.getFileName(soundId) : 'song1.mp3';
+    
     // Water reminders - every 2 hours from 8 AM to 10 PM
     if (water) {
       final waterTimes = [8, 10, 12, 14, 16, 18, 20, 22];
@@ -799,6 +843,7 @@ class SmartAlarmService {
           isRepeating: true,
           repeatInterval: const Duration(days: 1),
           payload: 'water_$i',
+          soundFile: soundFile,
         );
 
         await _saveAlarm(alarm);
@@ -812,8 +857,9 @@ class SmartAlarmService {
           allowWhileIdle: true,
           rescheduleOnReboot: true,
         );
+        await _scheduleNotificationWithSound(alarm);
       }
-      debugPrint('💧 Water reminders scheduled (8 times/day)');
+      debugPrint('💧 Water reminders scheduled (8 times/day) with sound: $soundFile');
     }
 
     // Exercise reminder
@@ -835,6 +881,7 @@ class SmartAlarmService {
         isRepeating: true,
         repeatInterval: const Duration(days: 1),
         payload: 'exercise_daily',
+        soundFile: soundFile,
       );
 
       await _saveAlarm(alarm);
@@ -848,7 +895,8 @@ class SmartAlarmService {
         allowWhileIdle: true,
         rescheduleOnReboot: true,
       );
-      debugPrint('🏃 Exercise reminder scheduled');
+      await _scheduleNotificationWithSound(alarm);
+      debugPrint('🏃 Exercise reminder scheduled with sound: $soundFile');
     }
 
     // Sleep reminder (30 min before bedtime)
@@ -871,6 +919,7 @@ class SmartAlarmService {
         isRepeating: true,
         repeatInterval: const Duration(days: 1),
         payload: 'sleep_reminder',
+        soundFile: soundFile,
       );
 
       await _saveAlarm(alarm);
@@ -884,7 +933,8 @@ class SmartAlarmService {
         allowWhileIdle: true,
         rescheduleOnReboot: true,
       );
-      debugPrint('😴 Sleep reminder scheduled');
+      await _scheduleNotificationWithSound(alarm);
+      debugPrint('😴 Sleep reminder scheduled with sound: $soundFile');
     }
   }
 
@@ -962,7 +1012,7 @@ class SmartAlarmService {
     }
   }
 
-  /// Schedule Daily Motivation Quote
+  /// Schedule Daily Motivation Quote with Date-Time Specific Content
   Future<bool> scheduleDailyMotivation({
     required TimeOfDay time,
   }) async {
@@ -973,6 +1023,9 @@ class SmartAlarmService {
       scheduledTime = scheduledTime.add(const Duration(days: 1));
     }
 
+    // Enhanced quotes with specific dates and contextual content
+    final dateTimeQuotes = _getDateTimeSpecificQuote(scheduledTime);
+    
     final quotes = [
       '"The only way to do great work is to love what you do." - Steve Jobs',
       '"Success is not final, failure is not fatal." - Winston Churchill',
@@ -984,14 +1037,20 @@ class SmartAlarmService {
       '"Success doesn\'t just find you. You have to go out and get it."',
       '"The harder you work, the luckier you get."',
       '"Don\'t stop when you\'re tired. Stop when you\'re done."',
+      '"Every moment is a fresh beginning." - T.S. Eliot',
+      '"Today is the first day of the rest of your life."',
+      '"Make today amazing!"',
+      '"Your future is created by what you do today."',
+      '"Today\'s accomplishments were yesterday\'s impossibilities."',
     ];
 
-    final randomQuote = quotes[now.day % quotes.length];
+    // Use date-time specific quote or fallback to rotating quotes
+    final selectedQuote = dateTimeQuotes ?? quotes[now.day % quotes.length];
 
     final alarm = SmartAlarm(
       id: alarmId,
       title: '⭐ Daily Motivation',
-      body: randomQuote,
+      body: selectedQuote,
       type: 'motivation',
       category: 'quote',
       scheduledTime: scheduledTime,
@@ -1015,6 +1074,88 @@ class SmartAlarmService {
 
     debugPrint('⭐ Daily motivation scheduled at ${time.hour}:${time.minute}');
     return result;
+  }
+
+  /// Get date and time specific motivational quotes
+  String? _getDateTimeSpecificQuote(DateTime dateTime) {
+    final day = dateTime.day;
+    final month = dateTime.month;
+    final weekday = dateTime.weekday;
+    final hour = dateTime.hour;
+
+    // Special dates throughout the year
+    if (month == 1 && day == 1) {
+      return '🎊 Happy New Year! "Your new life is going to cost you your old one. It\'s worth it."';
+    }
+    
+    if (month == 12 && day >= 24 && day <= 25) {
+      return '🎄 "The best way to spread Christmas cheer is singing loud for all to hear!" - Elf';
+    }
+    
+    if (month == 2 && day == 14) {
+      return '💝 "Being deeply loved gives you strength, while loving deeply gives you courage." - Lao Tzu';
+    }
+    
+    if (month == 3 && day == 21) {
+      return '🌸 Spring begins today! "In every walk with nature, one receives far more than they seek."';
+    }
+    
+    if (month == 6 && day == 21) {
+      return '☀️ Summer solstice! "Summer afternoon—summer afternoon; to me those have always been the two most beautiful words."';
+    }
+    
+    if (month == 9 && day == 21) {
+      return '🍂 Fall begins! "Life starts all over again when it gets crisp in the fall." - F. Scott Fitzgerald';
+    }
+    
+    if (month == 12 && day == 21) {
+      return '❄️ Winter solstice! "In the depth of winter, I finally learned that within me there lay an invincible summer." - Albert Camus';
+    }
+
+    // Weekly motivation based on day
+    switch (weekday) {
+      case DateTime.monday:
+        return hour < 12 
+            ? '🌅 Monday Morning! "New Monday, new week, new goals. Let\'s crush it!"'
+            : '💪 Monday Power! "Make Monday the day of your triumph!"';
+      
+      case DateTime.tuesday:
+        return '🔥 Tuesday Motivation! "Tuesday is your day to turn setbacks into comebacks!"';
+      
+      case DateTime.wednesday:
+        return '⚡ Wednesday Energy! "Halfway through the week - you\'re doing amazing!"';
+      
+      case DateTime.thursday:
+        return '🚀 Thursday Momentum! "Thursday thoughts: You\'re closer to your goals than yesterday!"';
+      
+      case DateTime.friday:
+        return hour < 17 
+            ? '✨ Friday Focus! "Finish strong! Friday is your victory lap day!"'
+            : '🎉 Friday Evening! "You conquered this week! Time to celebrate your wins!"';
+      
+      case DateTime.saturday:
+        return hour < 12 
+            ? '🌈 Saturday Morning! "Weekends are for recharging and dreaming bigger!"'
+            : '🎯 Saturday Vibes! "Use this time to plan your next level!"';
+      
+      case DateTime.sunday:
+        return hour < 12 
+            ? '🙏 Sunday Reflection! "Sunday is the perfect day to refuel your soul and prepare for greatness."'
+            : '📋 Sunday Planning! "Prepare for Monday magic - plan your week with intention!"';
+    }
+
+    // Time-based motivation
+    if (hour >= 5 && hour < 9) {
+      return '🌅 Early Bird Special! "The early morning has gold in its mouth. Seize the day!"';
+    } else if (hour >= 9 && hour < 12) {
+      return '☕ Morning Power! "Your morning sets the tone for your entire day. Make it count!"';
+    } else if (hour >= 12 && hour < 17) {
+      return '🌞 Afternoon Energy! "Afternoon is opportunity time. What will you create?"';
+    } else if (hour >= 17 && hour < 21) {
+      return '🌆 Evening Excellence! "Evening reflection: What did you accomplish today? Tomorrow is a fresh start!"';
+    } else {
+      return '🌙 Night Wisdom! "Rest is not idleness. You\'re preparing for tomorrow\'s victories."';
+    }
   }
 
   /// Schedule Deadline Alert (shows 1 day before and on the day)
@@ -1084,12 +1225,13 @@ class SmartAlarmService {
     debugPrint('🚨 Deadline alerts scheduled for: $title');
   }
 
-  /// Schedule a Custom One-Time Reminder
+  /// Schedule a Custom One-Time Reminder with optional alarm sound
   Future<bool> scheduleCustomReminder({
     required String id,
     required String title,
     required String body,
     required DateTime dateTime,
+    String? soundId,
   }) async {
     if (dateTime.isBefore(DateTime.now())) {
       debugPrint('⚠️ Cannot schedule in the past');
@@ -1097,6 +1239,7 @@ class SmartAlarmService {
     }
 
     final alarmId = customAlarmBase + id.hashCode.abs() % 10000;
+    final soundFile = soundId != null ? AlarmSounds.getFileName(soundId) : null;
 
     final alarm = SmartAlarm(
       id: alarmId,
@@ -1107,6 +1250,7 @@ class SmartAlarmService {
       scheduledTime: dateTime,
       isRepeating: false,
       payload: 'custom_$id',
+      soundFile: soundFile,
     );
 
     await _saveAlarm(alarm);
@@ -1121,15 +1265,49 @@ class SmartAlarmService {
       rescheduleOnReboot: true,
     );
 
-    await _scheduleNotification(alarm);
+    await _scheduleNotificationWithSound(alarm);
 
-    debugPrint('🔔 Custom reminder scheduled: $title at $dateTime (ID: $alarmId)');
+    debugPrint('🔔 Custom reminder scheduled: $title at $dateTime (ID: $alarmId) Sound: $soundFile');
     return result;
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
   // CANCEL ALARMS
   // ═══════════════════════════════════════════════════════════════════════════
+
+  /// Schedule a TEST alarm - fires in 5 seconds (works even when app is closed!)
+  Future<bool> scheduleTestAlarm() async {
+    const alarmId = 99998; // Special test alarm ID
+    final scheduledTime = DateTime.now().add(const Duration(seconds: 5));
+
+    final alarm = SmartAlarm(
+      id: alarmId,
+      title: '🚀 Alarm Manager Test',
+      body: 'This notification was triggered by AndroidAlarmManager!\n\n✅ Works even when app is closed\n✅ Exact timing\n✅ Survives device reboot',
+      type: 'custom',
+      category: 'test',
+      scheduledTime: scheduledTime,
+      isRepeating: false,
+      payload: 'test_alarm',
+    );
+
+    // Save to storage for background retrieval
+    await _saveAlarm(alarm);
+
+    // Schedule with AndroidAlarmManager - this is what makes it work when app is closed!
+    final result = await AndroidAlarmManager.oneShotAt(
+      scheduledTime,
+      alarmId,
+      alarmCallback,
+      exact: true,
+      wakeup: true,
+      allowWhileIdle: true,
+      rescheduleOnReboot: false, // Test alarm doesn't need to survive reboot
+    );
+
+    debugPrint('🚀 Test alarm scheduled in 5 seconds (ID: $alarmId) - Result: $result');
+    return result;
+  }
 
   /// Cancel a goal alarm
   Future<void> cancelGoalAlarm(String goalId) async {
@@ -1337,6 +1515,102 @@ class SmartAlarmService {
       matchDateTimeComponents: alarm.isRepeating ? DateTimeComponents.time : null,
       payload: alarm.payload,
     );
+  }
+
+  /// Schedule notification with custom alarm sound
+  Future<void> _scheduleNotificationWithSound(SmartAlarm alarm) async {
+    String channelId = _customChannel;
+    Color color = const Color(0xFF3B82F6);
+
+    switch (alarm.type.toLowerCase()) {
+      case 'goal':
+        channelId = _goalChannel;
+        color = const Color(0xFF8B5CF6);
+        break;
+      case 'habit':
+        channelId = _habitChannel;
+        color = const Color(0xFF10B981);
+        break;
+      case 'health':
+        channelId = _healthChannel;
+        color = const Color(0xFF14B8A6);
+        break;
+      case 'finance':
+        channelId = _financeChannel;
+        color = const Color(0xFFF59E0B);
+        break;
+      case 'motivation':
+        channelId = _motivationChannel;
+        color = const Color(0xFFFFD700);
+        break;
+      case 'deadline':
+        channelId = _deadlineChannel;
+        color = const Color(0xFFEF4444);
+        break;
+      case 'custom':
+        channelId = _customChannel;
+        color = const Color(0xFFEC4899);
+        break;
+    }
+
+    final emoji = _getTypeEmoji(alarm.type);
+    
+    // Use custom sound - ALWAYS play sound for reminders
+    final soundName = alarm.soundFile?.replaceAll('.mp3', '') ?? 'song1';
+    final soundSource = RawResourceAndroidNotificationSound(soundName);
+    
+    debugPrint('🔊 Scheduling notification with sound: $soundName (file: ${alarm.soundFile})');
+
+    await _notifications.zonedSchedule(
+      alarm.id,
+      '$emoji ${alarm.title}',
+      alarm.body,
+      tz.TZDateTime.from(alarm.scheduledTime, tz.local),
+      NotificationDetails(
+        android: AndroidNotificationDetails(
+          channelId,
+          'Plan 2026 Reminders',
+          channelDescription: 'Smart alarm notification with custom sound',
+          importance: Importance.max,
+          priority: Priority.max,
+          playSound: true,
+          sound: soundSource,
+          enableVibration: true,
+          vibrationPattern: Int64List.fromList([0, 500, 200, 500, 200, 500]),
+          icon: '@mipmap/ic_launcher',
+          largeIcon: const DrawableResourceAndroidBitmap('@mipmap/ic_launcher'),
+          color: color,
+          colorized: true,
+          fullScreenIntent: true,
+          autoCancel: false,
+          ongoing: false,
+          onlyAlertOnce: false,
+          channelShowBadge: true,
+          styleInformation: BigTextStyleInformation(
+            alarm.body,
+            contentTitle: '$emoji ${alarm.title}',
+            summaryText: 'Plan 2026 • ${AlarmSounds.getSoundName(alarm.soundFile?.replaceAll('.mp3', '') ?? 'song1')}',
+          ),
+          actions: [
+            const AndroidNotificationAction(actionDone, '✓ Done', cancelNotification: true),
+            const AndroidNotificationAction(actionSnooze15, '⏰ 15m', cancelNotification: true),
+            const AndroidNotificationAction(actionSkip, 'Skip', cancelNotification: true),
+          ],
+        ),
+        iOS: const DarwinNotificationDetails(
+          presentAlert: true,
+          presentBadge: true,
+          presentSound: true,
+          sound: 'song1.mp3',
+        ),
+      ),
+      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+      uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
+      matchDateTimeComponents: alarm.isRepeating ? DateTimeComponents.time : null,
+      payload: alarm.payload,
+    );
+    
+    debugPrint('✅ Notification scheduled with ID: ${alarm.id} at ${alarm.scheduledTime}');
   }
 
   /// Show notification from background data

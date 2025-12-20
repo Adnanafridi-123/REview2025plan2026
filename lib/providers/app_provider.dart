@@ -37,15 +37,26 @@ class AppProvider extends ChangeNotifier {
   List<MediaItem> _deviceScreenshots = [];
   List<MediaItem> get deviceScreenshots => _deviceScreenshots;
   
-  // Dark mode
+  // Dark mode (persisted)
   bool _isDarkMode = false;
   bool get isDarkMode => _isDarkMode;
+  
+  // User settings
+  String? _userName;
+  String? get userName => _userName;
+  bool _notificationsEnabled = true;
+  bool get notificationsEnabled => _notificationsEnabled;
   
   Future<void> loadData() async {
     _goals = StorageService.getAllGoals();
     _habits = StorageService.getAllHabits();
     _badges = StorageService.getAllBadges();
     _progress = StorageService.getUserProgress();
+    
+    // Load persisted settings
+    _isDarkMode = StorageService.getDarkMode();
+    _userName = StorageService.getUserName();
+    _notificationsEnabled = StorageService.getNotificationsEnabled();
     
     // Load real media from device storage
     _loadMediaFromDevice();
@@ -113,6 +124,28 @@ class AppProvider extends ChangeNotifier {
   
   void toggleDarkMode() {
     _isDarkMode = !_isDarkMode;
+    StorageService.setDarkMode(_isDarkMode);
+    notifyListeners();
+  }
+  
+  /// Set dark mode explicitly
+  Future<void> setDarkMode(bool value) async {
+    _isDarkMode = value;
+    await StorageService.setDarkMode(value);
+    notifyListeners();
+  }
+  
+  /// Update user name
+  Future<void> setUserName(String name) async {
+    _userName = name;
+    await StorageService.setUserName(name);
+    notifyListeners();
+  }
+  
+  /// Toggle notifications
+  Future<void> setNotificationsEnabled(bool value) async {
+    _notificationsEnabled = value;
+    await StorageService.setNotificationsEnabled(value);
     notifyListeners();
   }
   

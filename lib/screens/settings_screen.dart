@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/app_provider.dart';
 import '../services/notification_helper.dart';
+import '../services/smart_alarm_service.dart';
 import '../utils/app_theme.dart';
+import 'ai_features_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -31,7 +33,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       child: Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.2),
+                          color: Colors.white.withOpacity( 0.2),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: const Icon(
@@ -95,14 +97,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                     ],
                                   ),
                                   const SizedBox(height: 16),
-                                  _buildDataRow('Journals', counts['journals'] ?? 0),
                                   _buildDataRow('Goals', counts['goals'] ?? 0),
                                   _buildDataRow('Habits', counts['habits'] ?? 0),
-                                  _buildDataRow('Achievements', counts['achievements'] ?? 0),
-                                  _buildDataRow('Screenshots', counts['screenshots'] ?? 0),
-                                  _buildDataRow('Weekly Reviews', counts['weeklyReviews'] ?? 0),
                                   _buildDataRow('Photos', counts['photos'] ?? 0),
                                   _buildDataRow('Videos', counts['videos'] ?? 0),
+                                  _buildDataRow('Screenshots', counts['deviceScreenshots'] ?? 0),
+                                  _buildDataRow('Total Badges', counts['badges'] ?? 0),
                                   const Divider(color: Colors.white24, height: 24),
                                   _buildDataRow('Badges Earned', counts['earnedBadges'] ?? 0, isHighlight: true),
                                 ],
@@ -278,6 +278,101 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   label: const Text('2️⃣ Scheduled Test (10 sec)'),
                                 ),
                               ),
+                              const SizedBox(height: 12),
+                              // Alarm Manager Test (5 seconds) - Works when app is closed!
+                              SizedBox(
+                                width: double.infinity,
+                                child: ElevatedButton.icon(
+                                  onPressed: () async {
+                                    await SmartAlarmService().scheduleTestAlarm();
+                                    if (mounted) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        SnackBar(
+                                          content: const Row(
+                                            children: [
+                                              Icon(Icons.alarm, color: Colors.white),
+                                              SizedBox(width: 12),
+                                              Expanded(child: Text('⏰ Alarm Manager test! Wait 5 seconds (works even if app is closed)...')),
+                                            ],
+                                          ),
+                                          backgroundColor: Colors.purple,
+                                          behavior: SnackBarBehavior.floating,
+                                          duration: const Duration(seconds: 5),
+                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                        ),
+                                      );
+                                    }
+                                  },
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.purple,
+                                    foregroundColor: Colors.white,
+                                    padding: const EdgeInsets.symmetric(vertical: 14),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                  ),
+                                  icon: const Icon(Icons.alarm),
+                                  label: const Text('3️⃣ Alarm Manager Test (5 sec)'),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+
+                      const SizedBox(height: 24),
+
+                      // AI Features Section
+                      GlassCard(
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Row(
+                                children: [
+                                  Icon(Icons.auto_awesome, color: Color(0xFFFFD700)),
+                                  SizedBox(width: 8),
+                                  Text(
+                                    '🤖 AI Features',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w600,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 8),
+                              const Text(
+                                'Use free AI APIs to generate smart captions, goals, quotes and more!',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: Colors.white70,
+                                ),
+                              ),
+                              const SizedBox(height: 16),
+                              SizedBox(
+                                width: double.infinity,
+                                child: ElevatedButton.icon(
+                                  onPressed: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(builder: (_) => const AIFeaturesScreen()),
+                                    );
+                                  },
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: const Color(0xFF667eea),
+                                    foregroundColor: Colors.white,
+                                    padding: const EdgeInsets.symmetric(vertical: 14),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                  ),
+                                  icon: const Icon(Icons.rocket_launch),
+                                  label: const Text('Setup AI Features'),
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -346,8 +441,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
             decoration: BoxDecoration(
               color: isHighlight 
-                  ? Colors.amberAccent.withValues(alpha: 0.2)
-                  : Colors.white.withValues(alpha: 0.1),
+                  ? Colors.amberAccent.withOpacity( 0.2)
+                  : Colors.white.withOpacity( 0.1),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Text(

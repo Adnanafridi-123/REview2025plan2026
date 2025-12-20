@@ -91,7 +91,7 @@ class _PlanMenuCardState extends State<PlanMenuCard>
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
-                  color: widget.gradient.colors.first.withValues(alpha: 0.35),
+                  color: widget.gradient.colors.first.withOpacity( 0.35),
                   blurRadius: 12,
                   offset: const Offset(0, 6),
                 ),
@@ -102,8 +102,8 @@ class _PlanMenuCardState extends State<PlanMenuCard>
               child: InkWell(
                 borderRadius: BorderRadius.circular(16),
                 onTap: widget.onTap,
-                splashColor: Colors.white.withValues(alpha: 0.2),
-                highlightColor: Colors.white.withValues(alpha: 0.1),
+                splashColor: Colors.white.withOpacity( 0.2),
+                highlightColor: Colors.white.withOpacity( 0.1),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                   child: Row(
@@ -143,7 +143,7 @@ class _PlanMenuCardState extends State<PlanMenuCard>
                               widget.subtitle,
                               style: TextStyle(
                                 fontSize: 13,
-                                color: Colors.white.withValues(alpha: 0.85),
+                                color: Colors.white.withOpacity( 0.85),
                                 fontWeight: FontWeight.w400,
                               ),
                             ),
@@ -153,7 +153,7 @@ class _PlanMenuCardState extends State<PlanMenuCard>
                       // Arrow icon
                       Icon(
                         Icons.chevron_right,
-                        color: Colors.white.withValues(alpha: 0.7),
+                        color: Colors.white.withOpacity( 0.7),
                         size: 24,
                       ),
                     ],
@@ -268,7 +268,7 @@ class PlanAppBar extends StatelessWidget implements PreferredSizeWidget {
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.25),
+                    color: Colors.white.withOpacity( 0.25),
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: const Icon(
@@ -297,7 +297,7 @@ class PlanAppBar extends StatelessWidget implements PreferredSizeWidget {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.25),
+                  color: Colors.white.withOpacity( 0.25),
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: const Icon(
@@ -335,13 +335,13 @@ class PlanEmptyState extends StatelessWidget {
             width: 100,
             height: 100,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.3),
+              color: Colors.white.withOpacity( 0.3),
               borderRadius: BorderRadius.circular(25),
             ),
             child: Icon(
               icon,
               size: 50,
-              color: Colors.white.withValues(alpha: 0.6),
+              color: Colors.white.withOpacity( 0.6),
             ),
           ),
           const SizedBox(height: 24),
@@ -359,7 +359,7 @@ class PlanEmptyState extends StatelessWidget {
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 14,
-              color: Colors.white.withValues(alpha: 0.7),
+              color: Colors.white.withOpacity( 0.7),
             ),
           ),
         ],

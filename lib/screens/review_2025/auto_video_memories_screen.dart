@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter/services.dart' show rootBundle, HapticFeedback;
 import 'package:photo_manager/photo_manager.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:gal/gal.dart';
@@ -10,7 +10,10 @@ import 'package:path_provider/path_provider.dart';
 import 'package:ffmpeg_kit_flutter_new/ffmpeg_kit.dart';
 import 'package:ffmpeg_kit_flutter_new/return_code.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:lottie/lottie.dart';
 import '../../widgets/beautiful_back_button.dart';
+import '../../widgets/lottie_animations.dart';
+import '../../utils/constants.dart';
 
 class AutoVideoMemoriesScreen extends StatefulWidget {
   const AutoVideoMemoriesScreen({super.key});
@@ -56,6 +59,23 @@ class _AutoVideoMemoriesScreenState extends State<AutoVideoMemoriesScreen> with 
   Map<int, int> _animationUsageCount = {};
   Map<int, int> _musicUsageCount = {};
   
+  // Cinematic Animation Controllers
+  late AnimationController _cinematicZoomController;
+  late AnimationController _vignetteController;
+  late AnimationController _gradientController;
+  late AnimationController _uiSlideController;
+  late Animation<double> _cinematicZoomAnimation;
+  late Animation<double> _vignetteAnimation;
+  late Animation<double> _gradientAnimation;
+  late Animation<Offset> _uiSlideAnimation;
+  
+  // User-Controllable Animation Settings - DEFAULT ON FOR WOW EFFECT
+  bool _cinematicEffectsEnabled = true;
+  double _animationIntensity = 1.0; // 0.0 to 1.0 - FULL POWER
+  bool _vignetteEnabled = true;
+  bool _gradientMotionEnabled = true;
+  bool _uiAnimationsEnabled = true;
+  
   // Animation Options - Fade durations for smooth transitions
   final List<Map<String, dynamic>> _videoAnimations = [
     {'name': 'None', 'icon': '⏹️', 'fadeIn': 0.0, 'fadeOut': 0.0, 'description': 'No transition'},
@@ -68,18 +88,18 @@ class _AutoVideoMemoriesScreenState extends State<AutoVideoMemoriesScreen> with 
     {'name': 'Slow Exit', 'icon': '🌙', 'fadeIn': 0.5, 'fadeOut': 1.5, 'description': 'Slow fade out'},
   ];
   
-  // Video Styles - Reliable FFmpeg filters that work on mobile
+  // Video Styles - Enhanced with more working filters
   final List<Map<String, dynamic>> _videoStyles = [
-    {'name': 'Original', 'icon': '📷', 'filter': '', 'description': 'No filter'},
-    {'name': 'B&W', 'icon': '🖤', 'filter': 'hue=s=0', 'description': 'Black & White'},
-    {'name': 'Sepia', 'icon': '🏛️', 'filter': 'colorchannelmixer=.393:.769:.189:0:.349:.686:.168:0:.272:.534:.131', 'description': 'Classic sepia'},
-    {'name': 'Warm', 'icon': '🌞', 'filter': 'hue=h=15:s=1.2', 'description': 'Warm tones'},
-    {'name': 'Cool', 'icon': '❄️', 'filter': 'hue=h=-15:s=1.1', 'description': 'Cool blue'},
-    {'name': 'Vivid', 'icon': '🌈', 'filter': 'hue=s=2', 'description': 'High saturation'},
-    {'name': 'Faded', 'icon': '📼', 'filter': 'hue=s=0.5', 'description': 'Low saturation'},
-    {'name': 'Cinema', 'icon': '🎬', 'filter': 'hue=s=0.9,vignette=PI/4', 'description': 'Film look'},
-    {'name': 'Negative', 'icon': '🎞️', 'filter': 'negate', 'description': 'Inverted colors'},
+    {'name': 'Cinematic', 'icon': '🎬', 'filter': '', 'description': 'Clean cinematic look'},
     {'name': 'Mirror', 'icon': '🪞', 'filter': 'hflip', 'description': 'Horizontal flip'},
+    {'name': 'Flip', 'icon': '🔄', 'filter': 'vflip', 'description': 'Upside down'},
+    {'name': 'Negative', 'icon': '🎞️', 'filter': 'negate', 'description': 'Inverted colors'},
+    {'name': 'Vintage', 'icon': '📷', 'filter': 'colorchannelmixer=.393:.769:.189:0:.349:.686:.168:0:.272:.534:.131', 'description': 'Sepia tone'},
+    {'name': 'B&W', 'icon': '🖤', 'filter': 'hue=s=0', 'description': 'Black & White'},
+    {'name': 'Vivid', 'icon': '🌈', 'filter': 'eq=saturation=1.5:contrast=1.1', 'description': 'Enhanced colors'},
+    {'name': 'Warm', 'icon': '🔥', 'filter': 'colortemperature=temperature=6500', 'description': 'Warm tones'},
+    {'name': 'Cool', 'icon': '❄️', 'filter': 'colortemperature=temperature=9000', 'description': 'Cool tones'},
+    {'name': 'Dramatic', 'icon': '🎭', 'filter': 'eq=contrast=1.3:brightness=0.05', 'description': 'High contrast'},
   ];
   
   // Music Categories
@@ -154,15 +174,57 @@ class _AutoVideoMemoriesScreenState extends State<AutoVideoMemoriesScreen> with 
   @override
   void initState() {
     super.initState();
-    _fadeController = AnimationController(duration: const Duration(milliseconds: 800), vsync: this);
-    _zoomController = AnimationController(duration: const Duration(seconds: 5), vsync: this);
+    _fadeController = AnimationController(duration: const Duration(milliseconds: 1200), vsync: this);
+    _zoomController = AnimationController(duration: const Duration(seconds: 6), vsync: this);
     
     _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _fadeController, curve: Curves.easeInOut),
+      CurvedAnimation(parent: _fadeController, curve: Curves.easeInOutCubic),
     );
-    _zoomAnimation = Tween<double>(begin: 1.0, end: 1.15).animate(
-      CurvedAnimation(parent: _zoomController, curve: Curves.easeInOut),
+    _zoomAnimation = Tween<double>(begin: 1.0, end: 1.2).animate(
+      CurvedAnimation(parent: _zoomController, curve: Curves.easeInOutQuad),
     );
+    
+    // Cinematic Animation Controllers - ENHANCED Premium Effects
+    _cinematicZoomController = AnimationController(
+      duration: const Duration(seconds: 10),
+      vsync: this,
+    )..repeat(reverse: true);
+    
+    _vignetteController = AnimationController(
+      duration: const Duration(seconds: 5),
+      vsync: this,
+    )..repeat(reverse: true);
+    
+    _gradientController = AnimationController(
+      duration: const Duration(seconds: 8),
+      vsync: this,
+    )..repeat(reverse: true);
+    
+    _uiSlideController = AnimationController(
+      duration: const Duration(milliseconds: 800),
+      vsync: this,
+    );
+    
+    // Cinematic Zoom - DRAMATIC breathing zoom effect (1.0 -> 1.08)
+    _cinematicZoomAnimation = Tween<double>(begin: 1.0, end: 1.08).animate(
+      CurvedAnimation(parent: _cinematicZoomController, curve: Curves.easeInOutSine),
+    );
+    
+    // Vignette breathing effect - MORE VISIBLE
+    _vignetteAnimation = Tween<double>(begin: 0.4, end: 0.7).animate(
+      CurvedAnimation(parent: _vignetteController, curve: Curves.easeInOutSine),
+    );
+    
+    // Gradient movement animation - SMOOTH
+    _gradientAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _gradientController, curve: Curves.easeInOutSine),
+    );
+    
+    // UI slide animation - BOUNCE
+    _uiSlideAnimation = Tween<Offset>(
+      begin: const Offset(0, 0.5),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(parent: _uiSlideController, curve: Curves.elasticOut));
     
     _initAutoStylePrefs();
     _loadPhotos();
@@ -371,10 +433,10 @@ class _AutoVideoMemoriesScreenState extends State<AutoVideoMemoriesScreen> with 
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [const Color(0xFF9C27B0).withValues(alpha: 0.3), const Color(0xFFE91E63).withValues(alpha: 0.2)],
+                    colors: [const Color(0xFF9C27B0).withOpacity(0.3), const Color(0xFFE91E63).withOpacity(0.3)],
                   ),
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFF9C27B0).withValues(alpha: 0.5)),
+                  border: Border.all(color: const Color(0xFF9C27B0).withOpacity(0.3)),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -404,28 +466,28 @@ class _AutoVideoMemoriesScreenState extends State<AutoVideoMemoriesScreen> with 
               Row(
                 children: [
                   Expanded(
-                    child: _buildQuickApplyButton('🎬 Cinema', () {
+                    child: _buildQuickApplyButton('🎬 Cinematic', () {
                       setState(() {
-                        _selectedStyleIndex = 7; // Cinema style
+                        _selectedStyleIndex = 0; // Cinematic (clean)
                         _selectedAnimationIndex = 3; // Cinematic fade
                       });
-                      _prefsBox?.put('lastStyleIndex', 7);
+                      _prefsBox?.put('lastStyleIndex', 0);
                       _prefsBox?.put('lastAnimationIndex', 3);
                       Navigator.pop(context);
-                      _showAppliedSnackbar('Cinema Style Applied!');
+                      _showAppliedSnackbar('Cinematic Style Applied!');
                     }),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: _buildQuickApplyButton('🌈 Vivid', () {
+                    child: _buildQuickApplyButton('🪞 Mirror', () {
                       setState(() {
-                        _selectedStyleIndex = 5; // Vivid (hue=s=2)
-                        _selectedAnimationIndex = 2; // Smooth
+                        _selectedStyleIndex = 1; // Mirror (hflip)
+                        _selectedAnimationIndex = 3; // Cinematic
                       });
-                      _prefsBox?.put('lastStyleIndex', 5);
-                      _prefsBox?.put('lastAnimationIndex', 2);
+                      _prefsBox?.put('lastStyleIndex', 1);
+                      _prefsBox?.put('lastAnimationIndex', 3);
                       Navigator.pop(context);
-                      _showAppliedSnackbar('Vivid Style Applied! Colors will be VERY saturated');
+                      _showAppliedSnackbar('Mirror Style Applied!');
                     }),
                   ),
                 ],
@@ -434,28 +496,28 @@ class _AutoVideoMemoriesScreenState extends State<AutoVideoMemoriesScreen> with 
               Row(
                 children: [
                   Expanded(
-                    child: _buildQuickApplyButton('🖤 B&W', () {
+                    child: _buildQuickApplyButton('🔄 Flip', () {
                       setState(() {
-                        _selectedStyleIndex = 1; // B&W
-                        _selectedAnimationIndex = 4; // Dramatic
+                        _selectedStyleIndex = 2; // Flip (vflip)
+                        _selectedAnimationIndex = 3; // Cinematic
                       });
-                      _prefsBox?.put('lastStyleIndex', 1);
-                      _prefsBox?.put('lastAnimationIndex', 4);
+                      _prefsBox?.put('lastStyleIndex', 2);
+                      _prefsBox?.put('lastAnimationIndex', 3);
                       Navigator.pop(context);
-                      _showAppliedSnackbar('B&W Style Applied!');
+                      _showAppliedSnackbar('Flip Style Applied!');
                     }),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: _buildQuickApplyButton('🌞 Warm', () {
+                    child: _buildQuickApplyButton('🎞️ Negative', () {
                       setState(() {
-                        _selectedStyleIndex = 3; // Warm
-                        _selectedAnimationIndex = 5; // Quick Flash
+                        _selectedStyleIndex = 3; // Negative (negate)
+                        _selectedAnimationIndex = 3; // Cinematic
                       });
                       _prefsBox?.put('lastStyleIndex', 3);
-                      _prefsBox?.put('lastAnimationIndex', 5);
+                      _prefsBox?.put('lastAnimationIndex', 3);
                       Navigator.pop(context);
-                      _showAppliedSnackbar('Warm Style Applied!');
+                      _showAppliedSnackbar('Negative Style Applied!');
                     }),
                   ),
                 ],
@@ -505,7 +567,7 @@ class _AutoVideoMemoriesScreenState extends State<AutoVideoMemoriesScreen> with 
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.1),
+            color: Colors.white.withOpacity(0.3),
             borderRadius: BorderRadius.circular(12),
           ),
           child: Text(value, style: const TextStyle(color: Color(0xFFFFD700), fontWeight: FontWeight.bold)),
@@ -521,7 +583,7 @@ class _AutoVideoMemoriesScreenState extends State<AutoVideoMemoriesScreen> with 
         padding: const EdgeInsets.symmetric(vertical: 14),
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [Colors.white.withValues(alpha: 0.1), Colors.white.withValues(alpha: 0.05)],
+            colors: [Colors.white.withOpacity(0.3), Colors.white.withOpacity(0.3)],
           ),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: Colors.white24),
@@ -548,11 +610,195 @@ class _AutoVideoMemoriesScreenState extends State<AutoVideoMemoriesScreen> with 
     );
   }
 
+  // Cinematic Effects Settings Dialog - User Controllable
+  void _showCinematicSettings() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setModalState) => Container(
+          height: MediaQuery.of(context).size.height * 0.6,
+          padding: const EdgeInsets.all(24),
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(colors: [Color(0xFF1a1a2e), Color(0xFF16213e)]),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Header
+              Row(
+                children: [
+                  const Text('🎬 Cinematic Effects', 
+                    style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+                  const Spacer(),
+                  Switch(
+                    value: _cinematicEffectsEnabled,
+                    onChanged: (v) {
+                      setState(() => _cinematicEffectsEnabled = v);
+                      setModalState(() {});
+                    },
+                    activeColor: const Color(0xFFFFD700),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                _cinematicEffectsEnabled 
+                    ? '✨ Premium visual effects active' 
+                    : 'Enable for cinematic experience',
+                style: const TextStyle(color: Colors.white54, fontSize: 14),
+              ),
+              const SizedBox(height: 24),
+              
+              // Intensity Slider
+              const Text('Animation Intensity', style: TextStyle(color: Colors.white70, fontSize: 14)),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  const Text('Subtle', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                  Expanded(
+                    child: Slider(
+                      value: _animationIntensity,
+                      onChanged: (v) {
+                        setState(() => _animationIntensity = v);
+                        setModalState(() {});
+                      },
+                      activeColor: const Color(0xFFFFD700),
+                      inactiveColor: Colors.white24,
+                    ),
+                  ),
+                  const Text('Strong', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                ],
+              ),
+              const SizedBox(height: 16),
+              
+              // Individual Effect Toggles
+              _buildEffectToggle(
+                'Vignette Effect',
+                '🌑 Dark edge breathing',
+                _vignetteEnabled,
+                (v) {
+                  setState(() => _vignetteEnabled = v);
+                  setModalState(() {});
+                },
+              ),
+              const SizedBox(height: 12),
+              _buildEffectToggle(
+                'Gradient Motion',
+                '🌊 Flowing gradient animation',
+                _gradientMotionEnabled,
+                (v) {
+                  setState(() => _gradientMotionEnabled = v);
+                  setModalState(() {});
+                },
+              ),
+              const SizedBox(height: 12),
+              _buildEffectToggle(
+                'UI Animations',
+                '✨ Smooth text & button animations',
+                _uiAnimationsEnabled,
+                (v) {
+                  setState(() => _uiAnimationsEnabled = v);
+                  setModalState(() {});
+                },
+              ),
+              
+              const Spacer(),
+              
+              // Preset Buttons
+              Row(
+                children: [
+                  Expanded(
+                    child: _buildPresetButton('🎥 Cinematic', () {
+                      setState(() {
+                        _cinematicEffectsEnabled = true;
+                        _animationIntensity = 0.8;
+                        _vignetteEnabled = true;
+                        _gradientMotionEnabled = true;
+                      });
+                      setModalState(() {});
+                    }),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _buildPresetButton('⚡ Minimal', () {
+                      setState(() {
+                        _cinematicEffectsEnabled = true;
+                        _animationIntensity = 0.3;
+                        _vignetteEnabled = false;
+                        _gradientMotionEnabled = true;
+                      });
+                      setModalState(() {});
+                    }),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEffectToggle(String title, String subtitle, bool value, Function(bool) onChanged) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: value ? const Color(0xFFFFD700).withOpacity(0.3) : Colors.white.withOpacity(0.3),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: value ? const Color(0xFFFFD700).withOpacity(0.3) : Colors.transparent),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: TextStyle(color: value ? const Color(0xFFFFD700) : Colors.white, fontWeight: FontWeight.w600)),
+                Text(subtitle, style: const TextStyle(color: Colors.white54, fontSize: 12)),
+              ],
+            ),
+          ),
+          Switch(
+            value: value,
+            onChanged: onChanged,
+            activeColor: const Color(0xFFFFD700),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPresetButton(String label, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [const Color(0xFFFFD700).withOpacity(0.3), const Color(0xFFFFA500).withOpacity(0.3)],
+          ),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: const Color(0xFFFFD700).withOpacity(0.3)),
+        ),
+        child: Center(
+          child: Text(label, style: const TextStyle(color: Color(0xFFFFD700), fontWeight: FontWeight.bold)),
+        ),
+      ),
+    );
+  }
+
   @override
   void dispose() {
     _slideTimer?.cancel();
     _fadeController.dispose();
     _zoomController.dispose();
+    _cinematicZoomController.dispose();
+    _vignetteController.dispose();
+    _gradientController.dispose();
+    _uiSlideController.dispose();
     _audioPlayer.dispose();
     super.dispose();
   }
@@ -622,7 +868,7 @@ class _AutoVideoMemoriesScreenState extends State<AutoVideoMemoriesScreen> with 
                     },
                     child: Container(
                       decoration: BoxDecoration(
-                        color: isSelected ? const Color(0xFF00E5FF).withValues(alpha: 0.2) : Colors.white.withValues(alpha: 0.05),
+                        color: isSelected ? const Color(0xFF00E5FF).withOpacity(0.3) : Colors.white.withOpacity(0.3),
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
                           color: isSelected ? const Color(0xFF00E5FF) : Colors.white24,
@@ -698,7 +944,7 @@ class _AutoVideoMemoriesScreenState extends State<AutoVideoMemoriesScreen> with 
                     },
                     child: Container(
                       decoration: BoxDecoration(
-                        color: isSelected ? const Color(0xFFFFD700).withValues(alpha: 0.2) : Colors.white.withValues(alpha: 0.05),
+                        color: isSelected ? const Color(0xFFFFD700).withOpacity(0.3) : Colors.white.withOpacity(0.3),
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
                           color: isSelected ? const Color(0xFFFFD700) : Colors.white24,
@@ -770,7 +1016,7 @@ class _AutoVideoMemoriesScreenState extends State<AutoVideoMemoriesScreen> with 
                         margin: const EdgeInsets.only(right: 8),
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                         decoration: BoxDecoration(
-                          color: isSelected ? const Color(0xFFFFD700) : Colors.white.withValues(alpha: 0.1),
+                          color: isSelected ? const Color(0xFFFFD700) : Colors.white.withOpacity(0.3),
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(category, style: TextStyle(
@@ -802,7 +1048,7 @@ class _AutoVideoMemoriesScreenState extends State<AutoVideoMemoriesScreen> with 
                         margin: const EdgeInsets.only(bottom: 12),
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: isSelected ? const Color(0xFFFFD700).withValues(alpha: 0.2) : Colors.white.withValues(alpha: 0.05),
+                          color: isSelected ? const Color(0xFFFFD700).withOpacity(0.3) : Colors.white.withOpacity(0.3),
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
                             color: isSelected ? const Color(0xFFFFD700) : Colors.transparent,
@@ -895,7 +1141,7 @@ class _AutoVideoMemoriesScreenState extends State<AutoVideoMemoriesScreen> with 
       _updateDialogProgress('Creating video...', 0.6);
       
       final timestamp = DateTime.now().millisecondsSinceEpoch;
-      final outputPath = '${tempDir.path}/${monthName}_2025_$timestamp.mp4';
+      final outputPath = '${tempDir.path}/${monthName}_${AppConstants.reviewYear}_$timestamp.mp4';
       
       // Copy music to temp if selected
       String? musicPath;
@@ -912,14 +1158,18 @@ class _AutoVideoMemoriesScreenState extends State<AutoVideoMemoriesScreen> with 
       debugPrint('✨ Selected Animation: ${_videoAnimations[_selectedAnimationIndex]['name']}');
       
       _updateDialogProgress('Encoding video...', 0.75);
-      final session = await FFmpegKit.execute(ffmpegCommand);
+      
+      // Use executeWithArguments to avoid quoting/parsing issues
+      final args = _buildFFmpegArguments(framesDir.path, outputPath, musicPath);
+      debugPrint('🎬 Executing with args: $args');
+      final session = await FFmpegKit.executeWithArguments(args);
       final returnCode = await session.getReturnCode();
       final logs = await session.getAllLogsAsString();
       debugPrint('📋 FFMPEG LOGS: $logs');
       
       if (ReturnCode.isSuccess(returnCode)) {
         _updateDialogProgress('Saving to gallery...', 0.95);
-        await Gal.putVideo(outputPath, album: '2025 Memories');
+        await Gal.putVideo(outputPath, album: '${AppConstants.reviewYear} Memories');
         
         await framesDir.delete(recursive: true);
         await File(outputPath).delete();
@@ -957,11 +1207,11 @@ class _AutoVideoMemoriesScreenState extends State<AutoVideoMemoriesScreen> with 
     }
   }
   
-  // Process single frame in HD quality - simple and reliable
+  // Process single frame in Full HD quality - maximum quality
   Future<void> _processFrameFullHD(AssetEntity asset, String dirPath, int index) async {
     final data = await asset.thumbnailDataWithSize(
       const ThumbnailSize(1920, 1080),
-      quality: 90,
+      quality: 100,
     );
     if (data != null) {
       final framePath = '$dirPath/frame_${index.toString().padLeft(5, '0')}.jpg';
@@ -1011,7 +1261,7 @@ class _AutoVideoMemoriesScreenState extends State<AutoVideoMemoriesScreen> with 
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.orange.withValues(alpha: 0.2),
+                  color: Colors.orange.withOpacity(0.3),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: Colors.orange),
                 ),
@@ -1063,7 +1313,7 @@ class _AutoVideoMemoriesScreenState extends State<AutoVideoMemoriesScreen> with 
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           decoration: BoxDecoration(
-            color: isActive ? const Color(0xFF4CAF50).withValues(alpha: 0.3) : Colors.white.withValues(alpha: 0.1),
+            color: isActive ? const Color(0xFF4CAF50).withOpacity(0.3) : Colors.white.withOpacity(0.3),
             borderRadius: BorderRadius.circular(8),
             border: isActive ? Border.all(color: const Color(0xFF4CAF50)) : null,
           ),
@@ -1079,45 +1329,34 @@ class _AutoVideoMemoriesScreenState extends State<AutoVideoMemoriesScreen> with 
     );
   }
   
-  // Build FFmpeg filter chain
+  // Build FFmpeg filter chain - SIMPLIFIED for reliability
   String _buildFilterChain() {
     final styleFilter = _videoStyles[_selectedStyleIndex]['filter'] as String;
     final fadeIn = _videoAnimations[_selectedAnimationIndex]['fadeIn'] as double;
     final fadeOut = _videoAnimations[_selectedAnimationIndex]['fadeOut'] as double;
     const photoDuration = 3.0;
     
-    debugPrint('🎨 BUILDING FILTER - Style Index: $_selectedStyleIndex, Filter: "$styleFilter"');
-    debugPrint('✨ BUILDING FILTER - Anim Index: $_selectedAnimationIndex, FadeIn: $fadeIn, FadeOut: $fadeOut');
+    // SIMPLE filter chain - just scale, style, and fade
+    // Format: scale,pad,setsar[,style][,fade_in][,fade_out]
+    String chain = 'scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2:black,setsar=1';
     
-    // Start with scale filter for mobile portrait
-    List<String> filters = [
-      'scale=1080:1920:force_original_aspect_ratio=decrease',
-      'pad=1080:1920:(ow-iw)/2:(oh-ih)/2:black',
-      'setsar=1',
-    ];
-    
-    // Add style filter (only if not empty)
+    // Add style filter if selected (hflip, vflip, negate only)
     if (styleFilter.isNotEmpty) {
-      filters.add(styleFilter);
-      debugPrint('✅ STYLE FILTER ADDED: $styleFilter');
-    } else {
-      debugPrint('⚠️ NO STYLE FILTER (Original selected)');
+      chain = '$chain,$styleFilter';
+      debugPrint('✅ Style: $styleFilter');
     }
     
     // Add fade animations
     if (fadeIn > 0) {
-      filters.add('fade=t=in:st=0:d=$fadeIn');
-      debugPrint('✅ FADE IN ADDED: $fadeIn sec');
+      chain = '$chain,fade=t=in:st=0:d=$fadeIn';
     }
     if (fadeOut > 0) {
       final fadeOutStart = photoDuration - fadeOut;
-      filters.add('fade=t=out:st=$fadeOutStart:d=$fadeOut');
-      debugPrint('✅ FADE OUT ADDED: start=$fadeOutStart, duration=$fadeOut sec');
+      chain = '$chain,fade=t=out:st=$fadeOutStart:d=$fadeOut';
     }
     
-    final result = filters.join(',');
-    debugPrint('🔧 FINAL FILTER CHAIN: $result');
-    return result;
+    debugPrint('🎬 Filter: $chain');
+    return chain;
   }
   
   // Build FFmpeg command with style and fade animations
@@ -1128,33 +1367,51 @@ class _AutoVideoMemoriesScreenState extends State<AutoVideoMemoriesScreen> with 
     debugPrint('🎨 Style: ${_videoStyles[_selectedStyleIndex]['name']}');
     debugPrint('✨ Animation: ${_videoAnimations[_selectedAnimationIndex]['name']}');
     
-    return '-y -framerate 1/3 -i "$framesDir/frame_%05d.jpg" '
-        '-vf "$filterChain" '
-        '-c:v libx264 -r 30 -pix_fmt yuv420p '
-        '-preset fast -crf 20 -movflags +faststart "$outputPath"';
+    // Use single quotes for filter chain to handle special characters
+    return "-y -framerate 1/3 -i '$framesDir/frame_%05d.jpg' "
+        "-vf '$filterChain' "
+        "-c:v libx264 -r 30 -pix_fmt yuv420p "
+        "-preset slow -crf 18 -b:v 8M -movflags +faststart '$outputPath'";
   }
   
-  // Build FFmpeg command with music
-  String _buildFFmpegCommandWithMusic(String framesDir, int photoCount, String outputPath, String? musicPath) {
-    final filterChain = _buildFilterChain();
+  // Build FFmpeg arguments as List
+  List<String> _buildFFmpegArguments(String framesDir, String outputPath, String? musicPath) {
+    final styleFilter = _videoStyles[_selectedStyleIndex]['filter'] as String;
+    final fadeIn = _videoAnimations[_selectedAnimationIndex]['fadeIn'] as double;
+    final fadeOut = _videoAnimations[_selectedAnimationIndex]['fadeOut'] as double;
     
-    debugPrint('🎬 FFmpeg Filter Chain (with music): $filterChain');
-    debugPrint('🎨 Style: ${_videoStyles[_selectedStyleIndex]['name']}');
-    debugPrint('✨ Animation: ${_videoAnimations[_selectedAnimationIndex]['name']}');
-    debugPrint('🎵 Music: ${musicPath != null ? 'Yes' : 'No'}');
+    // Build filter parts
+    List<String> filterParts = [
+      'scale=1080:1920:force_original_aspect_ratio=decrease',
+      'pad=1080:1920:(ow-iw)/2:(oh-ih)/2:black',
+      'setsar=1',
+    ];
     
-    if (musicPath != null) {
-      return '-y -framerate 1/3 -i "$framesDir/frame_%05d.jpg" '
-          '-i "$musicPath" '
-          '-vf "$filterChain" '
-          '-c:v libx264 -c:a aac -r 30 -pix_fmt yuv420p '
-          '-shortest -preset fast -crf 20 -movflags +faststart "$outputPath"';
-    } else {
-      return '-y -framerate 1/3 -i "$framesDir/frame_%05d.jpg" '
-          '-vf "$filterChain" '
-          '-c:v libx264 -r 30 -pix_fmt yuv420p '
-          '-preset fast -crf 20 -movflags +faststart "$outputPath"';
+    // Add style (hflip, vflip, or negate)
+    if (styleFilter.isNotEmpty) {
+      filterParts.add(styleFilter);
     }
+    
+    // Add fade
+    if (fadeIn > 0) filterParts.add('fade=t=in:st=0:d=$fadeIn');
+    if (fadeOut > 0) filterParts.add('fade=t=out:st=${3.0 - fadeOut}:d=$fadeOut');
+    
+    final filterChain = filterParts.join(',');
+    debugPrint('🎬 Filter: $filterChain');
+    
+    final List<String> args = ['-y', '-framerate', '1/3', '-i', '$framesDir/frame_%05d.jpg'];
+    if (musicPath != null) args.addAll(['-i', musicPath]);
+    args.addAll(['-vf', filterChain, '-c:v', 'libx264']);
+    if (musicPath != null) args.addAll(['-c:a', 'aac', '-shortest']);
+    args.addAll(['-r', '30', '-pix_fmt', 'yuv420p', '-preset', 'slow', '-crf', '18', '-b:v', '8M', '-movflags', '+faststart', outputPath]);
+    
+    return args;
+  }
+  
+  // Build FFmpeg command string (for backward compatibility)
+  String _buildFFmpegCommandWithMusic(String framesDir, int photoCount, String outputPath, String? musicPath) {
+    final args = _buildFFmpegArguments(framesDir, outputPath, musicPath);
+    return args.join(' ');
   }
   
   // Generate and save ALL months as separate Full HD videos
@@ -1198,7 +1455,7 @@ class _AutoVideoMemoriesScreenState extends State<AutoVideoMemoriesScreen> with 
         }
         
         final timestamp = DateTime.now().millisecondsSinceEpoch;
-        final outputPath = '${tempDir.path}/${monthName}_2025_$timestamp.mp4';
+        final outputPath = '${tempDir.path}/${monthName}_${AppConstants.reviewYear}_$timestamp.mp4';
         
         // Copy music to temp if selected (only once for first month)
         String? musicPath;
@@ -1206,14 +1463,15 @@ class _AutoVideoMemoriesScreenState extends State<AutoVideoMemoriesScreen> with 
           musicPath = await _copyAudioToTemp(_songs[_selectedSongIndex]['asset']);
         }
         
-        // Build FFmpeg command with style, animation, and music
-        final ffmpegCommand = _buildFFmpegCommandWithMusic(framesDir.path, photos.length, outputPath, musicPath);
+        // Build FFmpeg arguments and execute
+        final args = _buildFFmpegArguments(framesDir.path, outputPath, musicPath);
+        debugPrint('🎬 All Months - Executing with args: $args');
         
-        final session = await FFmpegKit.execute(ffmpegCommand);
+        final session = await FFmpegKit.executeWithArguments(args);
         final returnCode = await session.getReturnCode();
         
         if (ReturnCode.isSuccess(returnCode)) {
-          await Gal.putVideo(outputPath, album: '2025 Memories');
+          await Gal.putVideo(outputPath, album: '${AppConstants.reviewYear} Memories');
           await File(outputPath).delete();
           savedVideos++;
         }
@@ -1270,8 +1528,8 @@ class _AutoVideoMemoriesScreenState extends State<AutoVideoMemoriesScreen> with 
         type: RequestType.image,
         filterOption: FilterOptionGroup(
           createTimeCond: DateTimeCond(
-            min: DateTime(2025, 1, 1),
-            max: DateTime(2025, 12, 31, 23, 59, 59),
+            min: AppConstants.reviewYearStart,
+            max: AppConstants.reviewYearEnd,
           ),
         ),
       );
@@ -1292,8 +1550,8 @@ class _AutoVideoMemoriesScreenState extends State<AutoVideoMemoriesScreen> with 
         seenIds.add(asset.id);
 
         final date = asset.createDateTime;
-        if (date.year == 2025) {
-          final key = '${_monthNames[date.month - 1]} 2025';
+        if (date.year == AppConstants.reviewYear) {
+          final key = '${_monthNames[date.month - 1]} ${AppConstants.reviewYear}';
           byMonth.putIfAbsent(key, () => []);
           byMonth[key]!.add(asset);
         }
@@ -1423,6 +1681,149 @@ class _AutoVideoMemoriesScreenState extends State<AutoVideoMemoriesScreen> with 
       _stopMusic();
     }
   }
+  
+  // Jump directly to next month (January -> February, etc.)
+  void _jumpToNextMonth() {
+    if (_months.isEmpty) return;
+    
+    setState(() {
+      _currentMonthIndex = (_currentMonthIndex + 1) % _months.length;
+      _currentMonthPhotos = _photosByMonth[_months[_currentMonthIndex]] ?? [];
+      _currentPhotoIndex = 0;
+    });
+    _loadCurrentImage();
+    
+    // Show feedback
+    final monthName = _months[_currentMonthIndex].split(' ')[0];
+    ScaffoldMessenger.of(context).clearSnackBars();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('▶ $monthName - ${_currentMonthPhotos.length} memories'),
+        backgroundColor: const Color(0xFF667eea),
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 1),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+    );
+  }
+  
+  // Jump directly to previous month
+  void _jumpToPreviousMonth() {
+    if (_months.isEmpty) return;
+    
+    setState(() {
+      _currentMonthIndex = (_currentMonthIndex - 1 + _months.length) % _months.length;
+      _currentMonthPhotos = _photosByMonth[_months[_currentMonthIndex]] ?? [];
+      _currentPhotoIndex = 0;
+    });
+    _loadCurrentImage();
+    
+    // Show feedback
+    final monthName = _months[_currentMonthIndex].split(' ')[0];
+    ScaffoldMessenger.of(context).clearSnackBars();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('◀ $monthName - ${_currentMonthPhotos.length} memories'),
+        backgroundColor: const Color(0xFF764ba2),
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 1),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+    );
+  }
+  
+  // Show month selector dialog to jump to any month
+  void _showMonthSelector() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (context) => Container(
+        height: MediaQuery.of(context).size.height * 0.6,
+        padding: const EdgeInsets.all(24),
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(colors: [Color(0xFF1a1a2e), Color(0xFF16213e)]),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('📅 Jump to Month', 
+              style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 8),
+            const Text('Select a month to view', 
+              style: TextStyle(color: Colors.white54, fontSize: 14)),
+            const SizedBox(height: 20),
+            Expanded(
+              child: GridView.builder(
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 3,
+                  childAspectRatio: 1.2,
+                  crossAxisSpacing: 12,
+                  mainAxisSpacing: 12,
+                ),
+                itemCount: _months.length,
+                itemBuilder: (context, index) {
+                  final monthKey = _months[index];
+                  final monthIndex = _getMonthOrder(monthKey) + 1;
+                  final theme = _monthThemes[monthIndex]!;
+                  final isSelected = _currentMonthIndex == index;
+                  final photoCount = _photosByMonth[monthKey]?.length ?? 0;
+                  
+                  return GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        _currentMonthIndex = index;
+                        _currentMonthPhotos = _photosByMonth[_months[index]] ?? [];
+                        _currentPhotoIndex = 0;
+                      });
+                      _loadCurrentImage();
+                      Navigator.pop(context);
+                      HapticFeedback.mediumImpact();
+                    },
+                    child: Container(
+                      decoration: BoxDecoration(
+                        gradient: isSelected 
+                            ? LinearGradient(colors: theme['gradient'] as List<Color>)
+                            : null,
+                        color: isSelected ? null : Colors.white.withOpacity(0.3),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: isSelected 
+                              ? const Color(0xFFFFD700) 
+                              : (theme['gradient'] as List<Color>)[0].withOpacity(0.3),
+                          width: isSelected ? 2 : 1,
+                        ),
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(theme['emoji'] as String, style: const TextStyle(fontSize: 24)),
+                          const SizedBox(height: 4),
+                          Text(
+                            monthKey.split(' ')[0],
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                            ),
+                          ),
+                          Text(
+                            '$photoCount pics',
+                            style: const TextStyle(color: Colors.white54, fontSize: 10),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1434,12 +1835,19 @@ class _AutoVideoMemoriesScreenState extends State<AutoVideoMemoriesScreen> with 
       return _buildNoPhotosScreen();
     }
 
+    // Start UI slide animation
+    if (!_uiSlideController.isAnimating && _uiSlideController.status != AnimationStatus.completed) {
+      _uiSlideController.forward();
+    }
+    
     return Scaffold(
       backgroundColor: Colors.black,
       body: Stack(
         fit: StackFit.expand,
         children: [
-          // Background Image with Ken Burns Effect
+          // ═══════════════════════════════════════════════════════════════
+          // LAYER 1: BASE IMAGE (Stable, no rebuild)
+          // ═══════════════════════════════════════════════════════════════
           if (_currentImage != null)
             AnimatedBuilder(
               animation: _zoomAnimation,
@@ -1453,84 +1861,198 @@ class _AutoVideoMemoriesScreenState extends State<AutoVideoMemoriesScreen> with 
                       fit: BoxFit.cover,
                       width: double.infinity,
                       height: double.infinity,
+                      gaplessPlayback: true, // Prevent flicker
                     ),
                   ),
                 );
               },
             ),
           
-          // Gradient Overlay
-          Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Colors.black.withValues(alpha: 0.3),
-                  Colors.transparent,
-                  Colors.transparent,
-                  Colors.black.withValues(alpha: 0.7),
-                ],
-                stops: const [0.0, 0.2, 0.6, 1.0],
+          // ═══════════════════════════════════════════════════════════════
+          // LAYER 2: CINEMATIC ZOOM OVERLAY (Slow breathing zoom)
+          // ═══════════════════════════════════════════════════════════════
+          if (_cinematicEffectsEnabled)
+            AnimatedBuilder(
+              animation: _cinematicZoomAnimation,
+              builder: (context, child) {
+                final intensity = _animationIntensity;
+                final scale = 1.0 + ((_cinematicZoomAnimation.value - 1.0) * intensity);
+                return Transform.scale(
+                  scale: scale,
+                  child: Container(color: Colors.transparent),
+                );
+              },
+            ),
+          
+          // ═══════════════════════════════════════════════════════════════
+          // LAYER 3: STYLE OVERLAY (Gradient + Vignette)
+          // ═══════════════════════════════════════════════════════════════
+          // Animated Gradient Overlay - ENHANCED FOR WOW
+          if (_gradientMotionEnabled)
+            AnimatedBuilder(
+              animation: _gradientAnimation,
+              builder: (context, child) {
+                final progress = _gradientAnimation.value;
+                final monthIndex = _months.isNotEmpty ? _getMonthOrder(_months[_currentMonthIndex]) + 1 : 1;
+                final themeColors = _monthThemes[monthIndex]!['gradient'] as List<Color>;
+                return Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        themeColors[0].withOpacity(0.15 + (progress * 0.1 * _animationIntensity)),
+                        Colors.transparent,
+                        Colors.transparent,
+                        themeColors[1].withOpacity(0.3 + (progress * 0.2 * _animationIntensity)),
+                        Colors.black.withOpacity(0.5 + (progress * 0.2 * _animationIntensity)),
+                      ],
+                      stops: [0.0, 0.2 + (progress * 0.05), 0.5 + (progress * 0.05), 0.8, 1.0],
+                    ),
+                  ),
+                );
+              },
+            )
+          else
+            Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Colors.black.withOpacity(0.3),
+                    Colors.transparent,
+                    Colors.transparent,
+                    Colors.black.withOpacity(0.3),
+                  ],
+                  stops: const [0.0, 0.2, 0.6, 1.0],
+                ),
+              ),
+            ),
+          
+          // ═══════════════════════════════════════════════════════════════
+          // LAYER 4: ANIMATED VIGNETTE OVERLAY
+          // ═══════════════════════════════════════════════════════════════
+          if (_vignetteEnabled)
+            AnimatedBuilder(
+              animation: _vignetteAnimation,
+              builder: (context, child) {
+                return Container(
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      center: Alignment.center,
+                      radius: 1.2,
+                      colors: [
+                        Colors.transparent,
+                        Colors.black.withOpacity(_vignetteAnimation.value * _animationIntensity),
+                      ],
+                      stops: const [0.5, 1.0],
+                    ),
+                  ),
+                );
+              },
+            ),
+          
+          // ═══════════════════════════════════════════════════════════════
+          // LAYER 5: FOREGROUND UI - APP BAR
+          // ═══════════════════════════════════════════════════════════════
+          // Top App Bar with Back Button
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: SafeArea(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                child: Row(
+                  children: [
+                    // Back Button - Top Left Corner (Working)
+                    Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        onTap: () {
+                          HapticFeedback.lightImpact();
+                          Navigator.of(context).pop();
+                        },
+                        borderRadius: BorderRadius.circular(22),
+                        child: Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color: Colors.black.withOpacity(0.6),
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Colors.white30, width: 1),
+                          ),
+                          child: const Icon(Icons.arrow_back_ios_new, color: Colors.white, size: 18),
+                        ),
+                      ),
+                    ),
+                    const Spacer(),
+                    // Month Badge - Shows current position
+                    _buildMonthBadge(),
+                  ],
+                ),
               ),
             ),
           ),
           
-          // Top Bar
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  const BeautifulBackButton(),
-                  const Spacer(),
-                  // Auto Style Button
-                  GestureDetector(
-                    onTap: _showAutoStyleSettings,
-                    onLongPress: _toggleAutoStyle,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      margin: const EdgeInsets.only(right: 12),
-                      decoration: BoxDecoration(
-                        gradient: _autoStyleEnabled 
-                            ? const LinearGradient(colors: [Color(0xFF9C27B0), Color(0xFFE91E63)])
-                            : null,
-                        color: _autoStyleEnabled ? null : Colors.white24,
-                        borderRadius: BorderRadius.circular(20),
-                        border: _autoStyleEnabled 
-                            ? Border.all(color: const Color(0xFFFFD700), width: 2)
-                            : null,
-                        boxShadow: _autoStyleEnabled ? [
-                          BoxShadow(
-                            color: const Color(0xFF9C27B0).withValues(alpha: 0.5),
-                            blurRadius: 10,
-                            spreadRadius: 1,
-                          ),
-                        ] : null,
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            _autoStyleEnabled ? Icons.auto_fix_high : Icons.auto_fix_off,
-                            color: Colors.white,
-                            size: 18,
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            _autoStyleEnabled ? 'Auto ✨' : 'Auto',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ],
-                      ),
+          // Right Side - Next Month Button (Positioned on right edge)
+          Positioned(
+            right: 12,
+            top: MediaQuery.of(context).size.height * 0.45,
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: () {
+                  HapticFeedback.mediumImpact();
+                  _jumpToNextMonth();
+                },
+                onLongPress: _showMonthSelector,
+                borderRadius: BorderRadius.circular(30),
+                child: Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [Color(0xFF667eea), Color(0xFF764ba2)],
                     ),
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFF667eea).withOpacity(0.5),
+                        blurRadius: 12,
+                        spreadRadius: 2,
+                      ),
+                    ],
                   ),
-                  _buildMonthBadge(),
-                ],
+                  child: const Icon(Icons.skip_next_rounded, color: Colors.white, size: 28),
+                ),
+              ),
+            ),
+          ),
+          
+          // Left Side - Previous Month Button
+          Positioned(
+            left: 12,
+            top: MediaQuery.of(context).size.height * 0.45,
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: () {
+                  HapticFeedback.mediumImpact();
+                  _jumpToPreviousMonth();
+                },
+                borderRadius: BorderRadius.circular(30),
+                child: Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withOpacity(0.5),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white24, width: 1),
+                  ),
+                  child: const Icon(Icons.skip_previous_rounded, color: Colors.white, size: 28),
+                ),
               ),
             ),
           ),
@@ -1558,7 +2080,7 @@ class _AutoVideoMemoriesScreenState extends State<AutoVideoMemoriesScreen> with 
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
-                          colors: [const Color(0xFF9C27B0).withValues(alpha: 0.8), const Color(0xFFE91E63).withValues(alpha: 0.8)],
+                          colors: [const Color(0xFF9C27B0).withOpacity(0.3), const Color(0xFFE91E63).withOpacity(0.3)],
                         ),
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(color: const Color(0xFFFFD700), width: 1),
@@ -1626,7 +2148,7 @@ class _AutoVideoMemoriesScreenState extends State<AutoVideoMemoriesScreen> with 
                               shape: BoxShape.circle,
                               boxShadow: [
                                 BoxShadow(
-                                  color: (_isPlaying ? const Color(0xFFFFD700) : const Color(0xFF4CAF50)).withValues(alpha: 0.5),
+                                  color: (_isPlaying ? const Color(0xFFFFD700) : const Color(0xFF4CAF50)).withOpacity(0.3),
                                   blurRadius: 20,
                                   spreadRadius: 2,
                                 ),
@@ -1687,26 +2209,38 @@ class _AutoVideoMemoriesScreenState extends State<AutoVideoMemoriesScreen> with 
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
-            colors: [Color(0xFF1a1a2e), Color(0xFF16213e)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF0f0c29), Color(0xFF302b63), Color(0xFF24243e)],
           ),
         ),
         child: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const SizedBox(
-                width: 80, height: 80,
-                child: CircularProgressIndicator(
-                  valueColor: AlwaysStoppedAnimation(Color(0xFFFFD700)),
-                  strokeWidth: 3,
+              LottieWidgets.loading(size: 120),
+              const SizedBox(height: 24),
+              const Text(
+                '🎬 Loading Your Memories...',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
                 ),
               ),
-              const SizedBox(height: 32),
-              const Text('🎬 Creating Your Memories Video...', 
-                style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
               const SizedBox(height: 12),
-              Text('Auto-generating from your 2025 photos', 
-                style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 14)),
+              Text(
+                'Scanning photos from ${AppConstants.reviewYear}',
+                style: TextStyle(color: Colors.white.withOpacity(0.6), fontSize: 14),
+              ),
+              const SizedBox(height: 32),
+              SizedBox(
+                width: 200,
+                child: LinearProgressIndicator(
+                  backgroundColor: Colors.white24,
+                  valueColor: const AlwaysStoppedAnimation(Color(0xFFFFD700)),
+                ),
+              ),
             ],
           ),
         ),
@@ -1719,7 +2253,9 @@ class _AutoVideoMemoriesScreenState extends State<AutoVideoMemoriesScreen> with 
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
-            colors: [Color(0xFF1a1a2e), Color(0xFF16213e)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF0f0c29), Color(0xFF302b63), Color(0xFF24243e)],
           ),
         ),
         child: SafeArea(
@@ -1727,21 +2263,19 @@ class _AutoVideoMemoriesScreenState extends State<AutoVideoMemoriesScreen> with 
             children: [
               Padding(
                 padding: const EdgeInsets.all(16),
-                child: Row(children: const [BeautifulBackButton()]),
+                child: Row(
+                  children: [
+                    const BeautifulBackButton(),
+                    const Spacer(),
+                  ],
+                ),
               ),
               Expanded(
-                child: Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.photo_library_outlined, size: 80, color: Colors.white.withValues(alpha: 0.3)),
-                      const SizedBox(height: 24),
-                      const Text('No 2025 Photos Found', style: TextStyle(color: Colors.white70, fontSize: 18)),
-                      const SizedBox(height: 8),
-                      Text('Add photos to your gallery to create memories video', 
-                        style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 14)),
-                    ],
-                  ),
+                child: LottieEmptyState(
+                  title: 'No Photos Found',
+                  subtitle: 'We couldn\'t find any photos from ${AppConstants.reviewYear}.\nAdd some photos to your gallery first.',
+                  buttonText: 'Go Back',
+                  onButtonPressed: () => Navigator.pop(context),
                 ),
               ),
             ],
@@ -1799,7 +2333,7 @@ class _AutoVideoMemoriesScreenState extends State<AutoVideoMemoriesScreen> with 
           const SizedBox(height: 4),
           Text(
             '${_currentMonthPhotos.length} memories',
-            style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 14),
+            style: TextStyle(color: Colors.white.withOpacity(0.3), fontSize: 14),
           ),
         ],
       ),
@@ -1912,7 +2446,7 @@ class _AutoVideoMemoriesScreenState extends State<AutoVideoMemoriesScreen> with 
         height: size,
         decoration: BoxDecoration(
           color: isActive 
-              ? const Color(0xFFFFD700).withValues(alpha: 0.3) 
+              ? const Color(0xFFFFD700).withOpacity(0.3) 
               : (isPrimary ? const Color(0xFFFFD700) : Colors.white24),
           shape: BoxShape.circle,
           border: isActive ? Border.all(color: const Color(0xFFFFD700), width: 2) : null,
@@ -1961,7 +2495,7 @@ class _VideoGenerationDialogState extends State<_VideoGenerationDialog> {
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFFFFD700).withValues(alpha: 0.3),
+              color: const Color(0xFFFFD700).withOpacity(0.3),
               blurRadius: 20,
               spreadRadius: 2,
             ),
@@ -2020,3 +2554,4 @@ class _VideoGenerationDialogState extends State<_VideoGenerationDialog> {
     );
   }
 }
+

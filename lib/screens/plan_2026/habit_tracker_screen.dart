@@ -763,7 +763,7 @@ class _HabitTrackerScreenState extends State<HabitTrackerScreen> with TickerProv
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: AppTheme.primaryGreen.withValues(alpha: 0.15),
+                  color: AppTheme.primaryGreen.withOpacity( 0.15),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Icon(Icons.edit, color: AppTheme.primaryGreen),
@@ -782,7 +782,7 @@ class _HabitTrackerScreenState extends State<HabitTrackerScreen> with TickerProv
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: Colors.red.withValues(alpha: 0.15),
+                  color: Colors.red.withOpacity( 0.15),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Icon(Icons.delete, color: Colors.red),
@@ -1165,13 +1165,13 @@ class _HabitTrackerScreenState extends State<HabitTrackerScreen> with TickerProv
                       gradient: LinearGradient(
                         colors: [
                           Color(HabitCategory.categoryColors[category] ?? 0xFF4CAF50),
-                          Color(HabitCategory.categoryColors[category] ?? 0xFF4CAF50).withValues(alpha: 0.8),
+                          Color(HabitCategory.categoryColors[category] ?? 0xFF4CAF50).withOpacity( 0.8),
                         ],
                       ),
                       borderRadius: BorderRadius.circular(12),
                       boxShadow: [
                         BoxShadow(
-                          color: Color(HabitCategory.categoryColors[category] ?? 0xFF4CAF50).withValues(alpha: 0.3),
+                          color: Color(HabitCategory.categoryColors[category] ?? 0xFF4CAF50).withOpacity( 0.3),
                           blurRadius: 12,
                           offset: const Offset(0, 4),
                         ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:percent_indicator/circular_percent_indicator.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import '../../widgets/beautiful_back_button.dart';
 import '../../services/notification_helper.dart';
 
@@ -11,7 +12,10 @@ class HealthTrackerScreen extends StatefulWidget {
 }
 
 class _HealthTrackerScreenState extends State<HealthTrackerScreen> {
-  final List<HealthGoalItem> _goals = [];
+  List<HealthGoalItem> _goals = [];
+  Box? _healthBox;
+  bool _isLoading = true;
+  String _lastResetDate = '';
   
   final List<Map<String, dynamic>> _types = [
     {'type': 'weight', 'name': 'Weight', 'icon': Icons.monitor_weight, 'color': 0xFF9C27B0, 'unit': 'kg'},
@@ -23,7 +27,84 @@ class _HealthTrackerScreenState extends State<HealthTrackerScreen> {
   ];
 
   @override
+  void initState() {
+    super.initState();
+    _loadHealthData();
+  }
+
+  Future<void> _loadHealthData() async {
+    try {
+      _healthBox = await Hive.openBox('health_tracker_data');
+      
+      // Check if we need to reset daily values
+      final today = DateTime.now().toString().substring(0, 10);
+      _lastResetDate = _healthBox?.get('lastResetDate', defaultValue: '') ?? '';
+      
+      // Load saved goals
+      final savedGoals = _healthBox?.get('goals') as List<dynamic>?;
+      if (savedGoals != null) {
+        _goals = savedGoals.map((g) {
+          final map = Map<String, dynamic>.from(g as Map);
+          return HealthGoalItem(
+            title: map['title'] as String,
+            type: map['type'] as String,
+            targetValue: (map['targetValue'] as num).toDouble(),
+            todayValue: _lastResetDate == today ? (map['todayValue'] as num).toDouble() : 0,
+            currentStreak: map['currentStreak'] as int? ?? 0,
+            bestStreak: map['bestStreak'] as int? ?? 0,
+            totalCompleted: map['totalCompleted'] as int? ?? 0,
+          );
+        }).toList();
+      }
+      
+      // Reset daily values if it's a new day
+      if (_lastResetDate != today) {
+        for (var goal in _goals) {
+          // Check if yesterday's goal was completed to maintain streak
+          if (goal.todayValue < goal.targetValue) {
+            goal.currentStreak = 0;
+          }
+          goal.todayValue = 0;
+        }
+        _healthBox?.put('lastResetDate', today);
+        _saveGoals();
+      }
+      
+      if (mounted) setState(() => _isLoading = false);
+    } catch (e) {
+      debugPrint('Error loading health data: $e');
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  Future<void> _saveGoals() async {
+    final goalsData = _goals.map((g) => {
+      'title': g.title,
+      'type': g.type,
+      'targetValue': g.targetValue,
+      'todayValue': g.todayValue,
+      'currentStreak': g.currentStreak,
+      'bestStreak': g.bestStreak,
+      'totalCompleted': g.totalCompleted,
+    }).toList();
+    await _healthBox?.put('goals', goalsData);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    if (_isLoading) {
+      return Scaffold(
+        body: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+              colors: [Color(0xFF1a1a2e), Color(0xFF16213e), Color(0xFF0f3460)]),
+          ),
+          child: const Center(
+            child: CircularProgressIndicator(color: Color(0xFF4CAF50)),
+          ),
+        ),
+      );
+    }
     return Scaffold(
       body: Container(
         decoration: const BoxDecoration(
@@ -67,7 +148,7 @@ class _HealthTrackerScreenState extends State<HealthTrackerScreen> {
           ),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(color: const Color(0xFF4CAF50).withValues(alpha: 0.2), borderRadius: BorderRadius.circular(20)),
+            decoration: BoxDecoration(color: const Color(0xFF4CAF50).withOpacity( 0.2), borderRadius: BorderRadius.circular(20)),
             child: Row(children: [
               const Icon(Icons.local_fire_department, color: Color(0xFFFF5722), size: 16),
               const SizedBox(width: 6),
@@ -128,7 +209,7 @@ class _HealthTrackerScreenState extends State<HealthTrackerScreen> {
     if (_goals.isEmpty) {
       return Center(
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Icon(Icons.favorite, size: 80, color: Colors.white.withValues(alpha: 0.3)),
+          Icon(Icons.favorite, size: 80, color: Colors.white.withOpacity( 0.3)),
           const SizedBox(height: 16),
           const Text('No health goals yet', style: TextStyle(color: Colors.white70, fontSize: 18)),
           const Text('Start tracking your wellness!', style: TextStyle(color: Colors.white54)),
@@ -153,7 +234,7 @@ class _HealthTrackerScreenState extends State<HealthTrackerScreen> {
       onTap: () => _showAddDialogWithType(type),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-        decoration: BoxDecoration(color: color.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(20), border: Border.all(color: color.withValues(alpha: 0.5))),
+        decoration: BoxDecoration(color: color.withOpacity( 0.2), borderRadius: BorderRadius.circular(20), border: Border.all(color: color.withOpacity( 0.5))),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(type['icon'] as IconData, color: color, size: 18),
           const SizedBox(width: 8),
@@ -172,9 +253,9 @@ class _HealthTrackerScreenState extends State<HealthTrackerScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.05),
+        color: Colors.white.withOpacity( 0.05),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: isComplete ? Colors.green.withValues(alpha: 0.5) : color.withValues(alpha: 0.3)),
+        border: Border.all(color: isComplete ? Colors.green.withOpacity( 0.5) : color.withOpacity( 0.3)),
       ),
       child: InkWell(
         onTap: () => _showLogDialog(goal, index),
@@ -190,7 +271,7 @@ class _HealthTrackerScreenState extends State<HealthTrackerScreen> {
                 percent: progress.clamp(0, 1),
                 center: Icon(typeInfo['icon'] as IconData, color: isComplete ? Colors.green : color, size: 24),
                 progressColor: isComplete ? Colors.green : color,
-                backgroundColor: color.withValues(alpha: 0.2),
+                backgroundColor: color.withOpacity( 0.2),
               ),
               const SizedBox(width: 16),
               Expanded(
@@ -213,7 +294,7 @@ class _HealthTrackerScreenState extends State<HealthTrackerScreen> {
                   Row(children: [
                     Icon(Icons.local_fire_department, size: 14, color: goal.currentStreak > 0 ? const Color(0xFFFF5722) : Colors.white24),
                     const SizedBox(width: 4),
-                    Text('${goal.currentStreak} day streak', style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 11)),
+                    Text('${goal.currentStreak} day streak', style: TextStyle(color: Colors.white.withOpacity( 0.6), fontSize: 11)),
                   ]),
                 ]),
               ),
@@ -269,7 +350,7 @@ class _HealthTrackerScreenState extends State<HealthTrackerScreen> {
                 style: const TextStyle(color: Colors.white),
                 decoration: InputDecoration(
                   labelText: 'Goal Title', labelStyle: const TextStyle(color: Colors.white70),
-                  filled: true, fillColor: Colors.white.withValues(alpha: 0.1),
+                  filled: true, fillColor: Colors.white.withOpacity( 0.1),
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                 ),
               ),
@@ -283,7 +364,7 @@ class _HealthTrackerScreenState extends State<HealthTrackerScreen> {
                   suffixText: _types.firstWhere((t) => t['type'] == selectedType)['unit'] as String,
                   suffixStyle: const TextStyle(color: Colors.white70),
                   labelStyle: const TextStyle(color: Colors.white70),
-                  filled: true, fillColor: Colors.white.withValues(alpha: 0.1),
+                  filled: true, fillColor: Colors.white.withOpacity( 0.1),
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                 ),
               ),
@@ -297,7 +378,7 @@ class _HealthTrackerScreenState extends State<HealthTrackerScreen> {
                     onTap: () => setDialogState(() => selectedType = t['type'] as String),
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      decoration: BoxDecoration(color: isSelected ? color : color.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(12)),
+                      decoration: BoxDecoration(color: isSelected ? color : color.withOpacity( 0.2), borderRadius: BorderRadius.circular(12)),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
                         Icon(t['icon'] as IconData, size: 16, color: isSelected ? Colors.white : color),
                         const SizedBox(width: 6),
@@ -312,9 +393,9 @@ class _HealthTrackerScreenState extends State<HealthTrackerScreen> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: reminderEnabled ? const Color(0xFF4CAF50).withValues(alpha: 0.2) : Colors.white.withValues(alpha: 0.05),
+                  color: reminderEnabled ? const Color(0xFF4CAF50).withOpacity( 0.2) : Colors.white.withOpacity( 0.05),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: reminderEnabled ? const Color(0xFF4CAF50).withValues(alpha: 0.5) : Colors.transparent),
+                  border: Border.all(color: reminderEnabled ? const Color(0xFF4CAF50).withOpacity( 0.5) : Colors.transparent),
                 ),
                 child: Row(
                   children: [
@@ -364,6 +445,9 @@ class _HealthTrackerScreenState extends State<HealthTrackerScreen> {
                         targetValue: double.tryParse(targetController.text) ?? 0,
                       )));
                       
+                      // Save to Hive
+                      await _saveGoals();
+                      
                       // Show notification for health goal
                       if (reminderEnabled) {
                         await NotificationHelper().showNow(
@@ -374,6 +458,12 @@ class _HealthTrackerScreenState extends State<HealthTrackerScreen> {
                       }
                       
                       Navigator.pop(context);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text('✅ ${titleController.text} goal added!'),
+                          backgroundColor: const Color(0xFF4CAF50),
+                        ),
+                      );
                     }
                   },
                   style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF4CAF50), padding: const EdgeInsets.symmetric(vertical: 16)),
@@ -420,7 +510,7 @@ class _HealthTrackerScreenState extends State<HealthTrackerScreen> {
               suffixText: typeInfo['unit'] as String,
               suffixStyle: const TextStyle(color: Colors.white70),
               labelStyle: const TextStyle(color: Colors.white70),
-              filled: true, fillColor: Colors.white.withValues(alpha: 0.1),
+              filled: true, fillColor: Colors.white.withOpacity( 0.1),
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
             ),
           ),
@@ -428,13 +518,21 @@ class _HealthTrackerScreenState extends State<HealthTrackerScreen> {
           Row(children: [
             Expanded(
               child: ElevatedButton(
-                onPressed: () {
+                onPressed: () async {
                   final value = double.tryParse(controller.text) ?? 0;
                   if (value > 0) {
+                    final wasComplete = goal.todayValue >= goal.targetValue;
                     setState(() {
                       goal.todayValue += value;
-                      if (goal.todayValue >= goal.targetValue) goal.currentStreak++;
+                      if (!wasComplete && goal.todayValue >= goal.targetValue) {
+                        goal.currentStreak++;
+                        goal.totalCompleted++;
+                        if (goal.currentStreak > goal.bestStreak) {
+                          goal.bestStreak = goal.currentStreak;
+                        }
+                      }
                     });
+                    await _saveGoals();
                     Navigator.pop(context);
                   }
                 },
@@ -445,11 +543,19 @@ class _HealthTrackerScreenState extends State<HealthTrackerScreen> {
             const SizedBox(width: 12),
             Expanded(
               child: ElevatedButton(
-                onPressed: () {
+                onPressed: () async {
+                  final wasComplete = goal.todayValue >= goal.targetValue;
                   setState(() {
                     goal.todayValue = goal.targetValue;
-                    goal.currentStreak++;
+                    if (!wasComplete) {
+                      goal.currentStreak++;
+                      goal.totalCompleted++;
+                      if (goal.currentStreak > goal.bestStreak) {
+                        goal.bestStreak = goal.currentStreak;
+                      }
+                    }
                   });
+                  await _saveGoals();
                   Navigator.pop(context);
                 },
                 style: ElevatedButton.styleFrom(backgroundColor: Colors.green, padding: const EdgeInsets.symmetric(vertical: 14)),
@@ -470,18 +576,53 @@ class _HealthTrackerScreenState extends State<HealthTrackerScreen> {
         padding: const EdgeInsets.all(24),
         decoration: const BoxDecoration(color: Color(0xFF1a1a2e), borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
+          // Stats row
+          Container(
+            padding: const EdgeInsets.all(16),
+            margin: const EdgeInsets.only(bottom: 16),
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity( 0.05),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                _buildStatItem('🔥 Streak', '${goal.currentStreak}'),
+                _buildStatItem('🏆 Best', '${goal.bestStreak}'),
+                _buildStatItem('✅ Total', '${goal.totalCompleted}'),
+              ],
+            ),
+          ),
           ListTile(
             leading: const Icon(Icons.refresh, color: Colors.white70),
             title: const Text('Reset Today', style: TextStyle(color: Colors.white)),
-            onTap: () { setState(() => goal.todayValue = 0); Navigator.pop(context); },
+            onTap: () async { 
+              setState(() => goal.todayValue = 0); 
+              await _saveGoals();
+              Navigator.pop(context); 
+            },
           ),
           ListTile(
             leading: const Icon(Icons.delete, color: Colors.redAccent),
-            title: const Text('Delete', style: TextStyle(color: Colors.redAccent)),
-            onTap: () { setState(() => _goals.removeAt(index)); Navigator.pop(context); },
+            title: const Text('Delete Goal', style: TextStyle(color: Colors.redAccent)),
+            onTap: () async { 
+              setState(() => _goals.removeAt(index)); 
+              await _saveGoals();
+              Navigator.pop(context); 
+            },
           ),
         ]),
       ),
+    );
+  }
+
+  Widget _buildStatItem(String label, String value) {
+    return Column(
+      children: [
+        Text(value, style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+        const SizedBox(height: 4),
+        Text(label, style: const TextStyle(color: Colors.white54, fontSize: 12)),
+      ],
     );
   }
 }
@@ -492,7 +633,18 @@ class HealthGoalItem {
   final double targetValue;
   double todayValue;
   int currentStreak;
+  int bestStreak;
+  int totalCompleted;
   final String frequency;
 
-  HealthGoalItem({required this.title, required this.type, required this.targetValue, this.todayValue = 0, this.currentStreak = 0, this.frequency = 'Daily'});
+  HealthGoalItem({
+    required this.title, 
+    required this.type, 
+    required this.targetValue, 
+    this.todayValue = 0, 
+    this.currentStreak = 0, 
+    this.bestStreak = 0,
+    this.totalCompleted = 0,
+    this.frequency = 'Daily',
+  });
 }

@@ -4,9 +4,12 @@
 
 list(APPEND FLUTTER_PLUGIN_LIST
   audioplayers_windows
+  connectivity_plus
   file_selector_windows
+  flutter_secure_storage_windows
   gal
   permission_handler_windows
+  printing
   share_plus
   url_launcher_windows
 )

@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:photo_manager/photo_manager.dart';
+import '../utils/constants.dart';
 
 /// Global media cache provider to persist photos/videos data across screens
 /// This prevents reloading when user goes back and returns
@@ -108,7 +109,7 @@ class MediaCacheProvider extends ChangeNotifier {
         if (addedIds.contains(asset.id)) continue;
         
         final date = asset.createDateTime;
-        if (date.year == 2025) {
+        if (date.year == AppConstants.reviewYear) {
           final monthKey = _getMonthKey(date);
           photosByMonth.putIfAbsent(monthKey, () => []);
           photosByMonth[monthKey]!.add(asset);
@@ -165,8 +166,8 @@ class MediaCacheProvider extends ChangeNotifier {
             sizeConstraint: SizeConstraint(ignoreSize: true),
           ),
           createTimeCond: DateTimeCond(
-            min: DateTime(2025, 1, 1),
-            max: DateTime(2025, 12, 31, 23, 59, 59),
+            min: AppConstants.reviewYearStart,
+            max: AppConstants.reviewYearEnd,
           ),
         ),
       );
@@ -200,7 +201,7 @@ class MediaCacheProvider extends ChangeNotifier {
         if (addedIds.contains(asset.id)) continue;
         
         final date = asset.createDateTime;
-        if (date.year == 2025) {
+        if (date.year == AppConstants.reviewYear) {
           final monthKey = _getMonthKey(date);
           videosByMonth.putIfAbsent(monthKey, () => []);
           videosByMonth[monthKey]!.add(asset);
@@ -354,7 +355,7 @@ class MediaCacheProvider extends ChangeNotifier {
       'January', 'February', 'March', 'April', 'May', 'June',
       'July', 'August', 'September', 'October', 'November', 'December'
     ];
-    return '${months[date.month - 1]} 2025';
+    return '${months[date.month - 1]} ${AppConstants.reviewYear}';
   }
 
   int _monthOrder(String monthKey) {

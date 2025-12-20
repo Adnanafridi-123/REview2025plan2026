@@ -91,7 +91,7 @@ class _ReviewMenuCardState extends State<ReviewMenuCard>
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
-                  color: widget.gradient.colors.first.withValues(alpha: 0.35),
+                  color: widget.gradient.colors.first.withOpacity( 0.35),
                   blurRadius: 12,
                   offset: const Offset(0, 6),
                 ),
@@ -102,8 +102,8 @@ class _ReviewMenuCardState extends State<ReviewMenuCard>
               child: InkWell(
                 borderRadius: BorderRadius.circular(16),
                 onTap: widget.onTap,
-                splashColor: Colors.white.withValues(alpha: 0.2),
-                highlightColor: Colors.white.withValues(alpha: 0.1),
+                splashColor: Colors.white.withOpacity( 0.2),
+                highlightColor: Colors.white.withOpacity( 0.1),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                   child: Row(
@@ -143,7 +143,7 @@ class _ReviewMenuCardState extends State<ReviewMenuCard>
                               widget.subtitle,
                               style: TextStyle(
                                 fontSize: 13,
-                                color: Colors.white.withValues(alpha: 0.85),
+                                color: Colors.white.withOpacity( 0.85),
                                 fontWeight: FontWeight.w400,
                               ),
                             ),
@@ -153,7 +153,7 @@ class _ReviewMenuCardState extends State<ReviewMenuCard>
                       // Arrow icon
                       Icon(
                         Icons.chevron_right,
-                        color: Colors.white.withValues(alpha: 0.7),
+                        color: Colors.white.withOpacity( 0.7),
                         size: 24,
                       ),
                     ],

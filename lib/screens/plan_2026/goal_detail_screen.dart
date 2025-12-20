@@ -75,7 +75,7 @@ class _GoalDetailScreenState extends State<GoalDetailScreen> {
                   Container(
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.15),
+                      color: Colors.white.withOpacity( 0.15),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Column(
@@ -92,7 +92,7 @@ class _GoalDetailScreenState extends State<GoalDetailScreen> {
                                       vertical: 4,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: categoryColor.withValues(alpha: 0.3),
+                                      color: categoryColor.withOpacity( 0.3),
                                       borderRadius: BorderRadius.circular(12),
                                     ),
                                     child: Text(
@@ -117,7 +117,7 @@ class _GoalDetailScreenState extends State<GoalDetailScreen> {
                                     Text(
                                       goal.description,
                                       style: TextStyle(
-                                        color: Colors.white.withValues(alpha: 0.7),
+                                        color: Colors.white.withOpacity( 0.7),
                                         fontSize: 14,
                                       ),
                                     ),
@@ -140,7 +140,7 @@ class _GoalDetailScreenState extends State<GoalDetailScreen> {
                               progressColor: goal.isCompleted
                                   ? AppTheme.accentGreen
                                   : categoryColor,
-                              backgroundColor: Colors.white.withValues(alpha: 0.2),
+                              backgroundColor: Colors.white.withOpacity( 0.2),
                               circularStrokeCap: CircularStrokeCap.round,
                             ),
                           ],
@@ -189,7 +189,7 @@ class _GoalDetailScreenState extends State<GoalDetailScreen> {
                         Text(
                           '${goal.currentValue.toInt()} / ${goal.targetValue.toInt()}',
                           style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.7),
+                            color: Colors.white.withOpacity( 0.7),
                           ),
                         ),
                       ],
@@ -198,9 +198,9 @@ class _GoalDetailScreenState extends State<GoalDetailScreen> {
                     SliderTheme(
                       data: SliderTheme.of(context).copyWith(
                         activeTrackColor: categoryColor,
-                        inactiveTrackColor: Colors.white.withValues(alpha: 0.2),
+                        inactiveTrackColor: Colors.white.withOpacity( 0.2),
                         thumbColor: categoryColor,
-                        overlayColor: categoryColor.withValues(alpha: 0.3),
+                        overlayColor: categoryColor.withOpacity( 0.3),
                       ),
                       child: Slider(
                         value: goal.currentValue,
@@ -238,14 +238,14 @@ class _GoalDetailScreenState extends State<GoalDetailScreen> {
                     Container(
                       padding: const EdgeInsets.all(20),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.1),
+                        color: Colors.white.withOpacity( 0.1),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Center(
                         child: Text(
                           'No sub-tasks yet. Add some to track your progress!',
                           style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.5),
+                            color: Colors.white.withOpacity( 0.5),
                           ),
                           textAlign: TextAlign.center,
                         ),
@@ -255,7 +255,7 @@ class _GoalDetailScreenState extends State<GoalDetailScreen> {
                     ...goal.milestones.map((milestone) => Container(
                           margin: const EdgeInsets.only(bottom: 8),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.1),
+                            color: Colors.white.withOpacity( 0.1),
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Column(
@@ -295,7 +295,7 @@ class _GoalDetailScreenState extends State<GoalDetailScreen> {
                                         padding: const EdgeInsets.only(top: 4),
                                         child: Text(
                                           milestone.description!,
-                                          style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 12),
+                                          style: TextStyle(color: Colors.white.withOpacity( 0.6), fontSize: 12),
                                         ),
                                       ),
                                     if (milestone.dueDate != null)
@@ -303,11 +303,11 @@ class _GoalDetailScreenState extends State<GoalDetailScreen> {
                                         padding: const EdgeInsets.only(top: 4),
                                         child: Row(
                                           children: [
-                                            Icon(Icons.schedule, size: 12, color: Colors.white.withValues(alpha: 0.5)),
+                                            Icon(Icons.schedule, size: 12, color: Colors.white.withOpacity( 0.5)),
                                             const SizedBox(width: 4),
                                             Text(
                                               'Due: ${DateFormat('MMM d').format(milestone.dueDate!)}',
-                                              style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 11),
+                                              style: TextStyle(color: Colors.white.withOpacity( 0.5), fontSize: 11),
                                             ),
                                           ],
                                         ),
@@ -317,13 +317,13 @@ class _GoalDetailScreenState extends State<GoalDetailScreen> {
                                         padding: const EdgeInsets.only(top: 2),
                                         child: Text(
                                           '✓ Completed ${DateFormat('MMM d').format(milestone.completedAt!)}',
-                                          style: TextStyle(color: AppTheme.accentGreen.withValues(alpha: 0.8), fontSize: 11),
+                                          style: TextStyle(color: AppTheme.accentGreen.withOpacity( 0.8), fontSize: 11),
                                         ),
                                       ),
                                   ],
                                 ),
                                 trailing: PopupMenuButton<String>(
-                                  icon: Icon(Icons.more_vert, color: Colors.white.withValues(alpha: 0.7)),
+                                  icon: Icon(Icons.more_vert, color: Colors.white.withOpacity( 0.7)),
                                   color: const Color(0xFF2D3436),
                                   onSelected: (value) {
                                     if (value == 'edit') {
@@ -368,17 +368,17 @@ class _GoalDetailScreenState extends State<GoalDetailScreen> {
                     Container(
                       padding: const EdgeInsets.all(20),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.1),
+                        color: Colors.white.withOpacity( 0.1),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Center(
                         child: Column(
                           children: [
-                            Icon(Icons.photo_library_outlined, color: Colors.white.withValues(alpha: 0.3), size: 40),
+                            Icon(Icons.photo_library_outlined, color: Colors.white.withOpacity( 0.3), size: 40),
                             const SizedBox(height: 8),
                             Text(
                               'No photos yet. Add photos to document your progress!',
-                              style: TextStyle(color: Colors.white.withValues(alpha: 0.5)),
+                              style: TextStyle(color: Colors.white.withOpacity( 0.5)),
                               textAlign: TextAlign.center,
                             ),
                           ],
@@ -401,14 +401,14 @@ class _GoalDetailScreenState extends State<GoalDetailScreen> {
                               margin: const EdgeInsets.only(right: 12),
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
+                                border: Border.all(color: Colors.white.withOpacity( 0.3)),
                               ),
                               child: ClipRRect(
                                 borderRadius: BorderRadius.circular(11),
                                 child: File(photoPath).existsSync()
                                     ? Image.file(File(photoPath), fit: BoxFit.cover)
                                     : Container(
-                                        color: Colors.white.withValues(alpha: 0.1),
+                                        color: Colors.white.withOpacity( 0.1),
                                         child: const Icon(Icons.broken_image, color: Colors.white54),
                                       ),
                               ),
@@ -460,10 +460,10 @@ class _GoalDetailScreenState extends State<GoalDetailScreen> {
                       decoration: InputDecoration(
                         hintText: 'Add notes about your goal...',
                         hintStyle: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.4),
+                          color: Colors.white.withOpacity( 0.4),
                         ),
                         filled: true,
-                        fillColor: Colors.white.withValues(alpha: 0.15),
+                        fillColor: Colors.white.withOpacity( 0.15),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                           borderSide: BorderSide.none,
@@ -475,14 +475,14 @@ class _GoalDetailScreenState extends State<GoalDetailScreen> {
                       width: double.infinity,
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.1),
+                        color: Colors.white.withOpacity( 0.1),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
                         goal.notes.isEmpty ? 'No notes yet' : goal.notes,
                         style: TextStyle(
                           color: goal.notes.isEmpty
-                              ? Colors.white.withValues(alpha: 0.5)
+                              ? Colors.white.withOpacity( 0.5)
                               : Colors.white,
                         ),
                       ),
@@ -534,11 +534,11 @@ class _GoalDetailScreenState extends State<GoalDetailScreen> {
                   style: const TextStyle(color: Colors.white),
                   decoration: InputDecoration(
                     labelText: 'Task Title *',
-                    labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.7)),
+                    labelStyle: TextStyle(color: Colors.white.withOpacity( 0.7)),
                     hintText: 'e.g., Complete chapter 1',
-                    hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.4)),
+                    hintStyle: TextStyle(color: Colors.white.withOpacity( 0.4)),
                     filled: true,
-                    fillColor: Colors.white.withValues(alpha: 0.1),
+                    fillColor: Colors.white.withOpacity( 0.1),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                   ),
                 ),
@@ -551,11 +551,11 @@ class _GoalDetailScreenState extends State<GoalDetailScreen> {
                   maxLines: 2,
                   decoration: InputDecoration(
                     labelText: 'Description (optional)',
-                    labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.7)),
+                    labelStyle: TextStyle(color: Colors.white.withOpacity( 0.7)),
                     hintText: 'Add details about this task',
-                    hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.4)),
+                    hintStyle: TextStyle(color: Colors.white.withOpacity( 0.4)),
                     filled: true,
-                    fillColor: Colors.white.withValues(alpha: 0.1),
+                    fillColor: Colors.white.withOpacity( 0.1),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                   ),
                 ),
@@ -575,16 +575,16 @@ class _GoalDetailScreenState extends State<GoalDetailScreen> {
                   child: Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.1),
+                      color: Colors.white.withOpacity( 0.1),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Row(
                       children: [
-                        Icon(Icons.calendar_today, color: Colors.white.withValues(alpha: 0.7), size: 20),
+                        Icon(Icons.calendar_today, color: Colors.white.withOpacity( 0.7), size: 20),
                         const SizedBox(width: 12),
                         Text(
                           selectedDueDate != null ? 'Due: ${DateFormat('MMM d, yyyy').format(selectedDueDate!)}' : 'Set Due Date (optional)',
-                          style: TextStyle(color: Colors.white.withValues(alpha: selectedDueDate != null ? 1 : 0.5)),
+                          style: TextStyle(color: Colors.white.withOpacity( selectedDueDate != null ? 1 : 0.5)),
                         ),
                         const Spacer(),
                         if (selectedDueDate != null)
@@ -663,9 +663,9 @@ class _GoalDetailScreenState extends State<GoalDetailScreen> {
                   style: const TextStyle(color: Colors.white),
                   decoration: InputDecoration(
                     labelText: 'Task Title *',
-                    labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.7)),
+                    labelStyle: TextStyle(color: Colors.white.withOpacity( 0.7)),
                     filled: true,
-                    fillColor: Colors.white.withValues(alpha: 0.1),
+                    fillColor: Colors.white.withOpacity( 0.1),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                   ),
                 ),
@@ -677,9 +677,9 @@ class _GoalDetailScreenState extends State<GoalDetailScreen> {
                   maxLines: 2,
                   decoration: InputDecoration(
                     labelText: 'Description',
-                    labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.7)),
+                    labelStyle: TextStyle(color: Colors.white.withOpacity( 0.7)),
                     filled: true,
-                    fillColor: Colors.white.withValues(alpha: 0.1),
+                    fillColor: Colors.white.withOpacity( 0.1),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                   ),
                 ),
@@ -697,14 +697,14 @@ class _GoalDetailScreenState extends State<GoalDetailScreen> {
                   },
                   child: Container(
                     padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12)),
+                    decoration: BoxDecoration(color: Colors.white.withOpacity( 0.1), borderRadius: BorderRadius.circular(12)),
                     child: Row(
                       children: [
-                        Icon(Icons.calendar_today, color: Colors.white.withValues(alpha: 0.7), size: 20),
+                        Icon(Icons.calendar_today, color: Colors.white.withOpacity( 0.7), size: 20),
                         const SizedBox(width: 12),
                         Text(
                           selectedDueDate != null ? 'Due: ${DateFormat('MMM d, yyyy').format(selectedDueDate!)}' : 'Set Due Date',
-                          style: TextStyle(color: Colors.white.withValues(alpha: selectedDueDate != null ? 1 : 0.5)),
+                          style: TextStyle(color: Colors.white.withOpacity( selectedDueDate != null ? 1 : 0.5)),
                         ),
                         const Spacer(),
                         if (selectedDueDate != null)
@@ -795,7 +795,7 @@ class _GoalDetailScreenState extends State<GoalDetailScreen> {
                     },
                     child: Container(
                       padding: const EdgeInsets.all(20),
-                      decoration: BoxDecoration(color: AppTheme.primaryPurple.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(16)),
+                      decoration: BoxDecoration(color: AppTheme.primaryPurple.withOpacity( 0.1), borderRadius: BorderRadius.circular(16)),
                       child: const Column(
                         children: [
                           Icon(Icons.camera_alt, size: 40, color: AppTheme.primaryPurple),
@@ -819,7 +819,7 @@ class _GoalDetailScreenState extends State<GoalDetailScreen> {
                     },
                     child: Container(
                       padding: const EdgeInsets.all(20),
-                      decoration: BoxDecoration(color: AppTheme.accentGreen.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(16)),
+                      decoration: BoxDecoration(color: AppTheme.accentGreen.withOpacity( 0.1), borderRadius: BorderRadius.circular(16)),
                       child: const Column(
                         children: [
                           Icon(Icons.photo_library, size: 40, color: AppTheme.accentGreen),
@@ -934,7 +934,7 @@ ${goal.isCompleted ? '🏆 GOAL COMPLETED!' : '💪 Keep going!'}
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                gradient: LinearGradient(colors: [categoryColor, categoryColor.withValues(alpha: 0.7)]),
+                gradient: LinearGradient(colors: [categoryColor, categoryColor.withOpacity( 0.7)]),
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Column(
@@ -947,7 +947,7 @@ ${goal.isCompleted ? '🏆 GOAL COMPLETED!' : '💪 Keep going!'}
                           children: [
                             Text(goal.name, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
                             const SizedBox(height: 4),
-                            Text(goal.category, style: TextStyle(color: Colors.white.withValues(alpha: 0.8))),
+                            Text(goal.category, style: TextStyle(color: Colors.white.withOpacity( 0.8))),
                           ],
                         ),
                       ),
@@ -1258,7 +1258,7 @@ ${goal.isCompleted ? '🏆 GOAL COMPLETED!' : '💪 Keep going!'}
                       borderRadius: BorderRadius.circular(12),
                       boxShadow: [
                         BoxShadow(
-                          color: AppTheme.primaryPurple.withValues(alpha: 0.3),
+                          color: AppTheme.primaryPurple.withOpacity( 0.3),
                           blurRadius: 12,
                           offset: const Offset(0, 4),
                         ),
@@ -1331,7 +1331,7 @@ class _InfoChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.1),
+        color: Colors.white.withOpacity( 0.1),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(

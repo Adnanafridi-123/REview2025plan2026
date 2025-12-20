@@ -95,7 +95,7 @@ class _VisionBoardScreenState extends State<VisionBoardScreen> {
                   'Visualize your dreams & manifest your goals',
                   style: TextStyle(
                     fontSize: 12,
-                    color: Colors.white.withValues(alpha: 0.7),
+                    color: Colors.white.withOpacity( 0.7),
                   ),
                 ),
               ],
@@ -104,7 +104,7 @@ class _VisionBoardScreenState extends State<VisionBoardScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.1),
+              color: Colors.white.withOpacity( 0.1),
               borderRadius: BorderRadius.circular(20),
             ),
             child: Row(
@@ -144,7 +144,7 @@ class _VisionBoardScreenState extends State<VisionBoardScreen> {
               margin: const EdgeInsets.only(right: 10),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               decoration: BoxDecoration(
-                color: isSelected ? color : color.withValues(alpha: 0.2),
+                color: isSelected ? color : color.withOpacity( 0.2),
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
                   color: isSelected ? color : Colors.transparent,
@@ -212,7 +212,7 @@ class _VisionBoardScreenState extends State<VisionBoardScreen> {
             width: 120,
             height: 120,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.1),
+              color: Colors.white.withOpacity( 0.1),
               shape: BoxShape.circle,
             ),
             child: const Icon(
@@ -236,7 +236,7 @@ class _VisionBoardScreenState extends State<VisionBoardScreen> {
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 14,
-              color: Colors.white.withValues(alpha: 0.7),
+              color: Colors.white.withOpacity( 0.7),
             ),
           ),
           const SizedBox(height: 32),
@@ -285,9 +285,9 @@ class _VisionBoardScreenState extends State<VisionBoardScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
         decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.2),
+          color: color.withOpacity( 0.2),
           borderRadius: BorderRadius.circular(25),
-          border: Border.all(color: color.withValues(alpha: 0.5)),
+          border: Border.all(color: color.withOpacity( 0.5)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -318,7 +318,7 @@ class _VisionBoardScreenState extends State<VisionBoardScreen> {
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: color.withValues(alpha: 0.3),
+              color: color.withOpacity( 0.3),
               blurRadius: 15,
               offset: const Offset(0, 5),
             ),
@@ -341,7 +341,7 @@ class _VisionBoardScreenState extends State<VisionBoardScreen> {
                     gradient: LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
-                      colors: [color, color.withValues(alpha: 0.7)],
+                      colors: [color, color.withOpacity( 0.7)],
                     ),
                   ),
                 ),
@@ -354,7 +354,7 @@ class _VisionBoardScreenState extends State<VisionBoardScreen> {
                     end: Alignment.bottomCenter,
                     colors: [
                       Colors.transparent,
-                      Colors.black.withValues(alpha: 0.7),
+                      Colors.black.withOpacity( 0.7),
                     ],
                   ),
                 ),
@@ -370,7 +370,7 @@ class _VisionBoardScreenState extends State<VisionBoardScreen> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.2),
+                        color: Colors.white.withOpacity( 0.2),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Row(
@@ -417,7 +417,7 @@ class _VisionBoardScreenState extends State<VisionBoardScreen> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
-                          color: Colors.green.withValues(alpha: 0.3),
+                          color: Colors.green.withOpacity( 0.3),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: const Row(
@@ -537,16 +537,16 @@ class _VisionBoardScreenState extends State<VisionBoardScreen> {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.1),
+          color: color.withOpacity( 0.1),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: color.withValues(alpha: 0.3)),
+          border: Border.all(color: color.withOpacity( 0.3)),
         ),
         child: Row(
           children: [
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.2),
+                color: color.withOpacity( 0.2),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(icon, color: color, size: 24),
@@ -567,7 +567,7 @@ class _VisionBoardScreenState extends State<VisionBoardScreen> {
                   Text(
                     subtitle,
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.6),
+                      color: Colors.white.withOpacity( 0.6),
                       fontSize: 12,
                     ),
                   ),
@@ -611,9 +611,9 @@ class _VisionBoardScreenState extends State<VisionBoardScreen> {
                 maxLines: 3,
                 decoration: InputDecoration(
                   hintText: 'Enter your inspiring quote...',
-                  hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.5)),
+                  hintStyle: TextStyle(color: Colors.white.withOpacity( 0.5)),
                   filled: true,
-                  fillColor: Colors.white.withValues(alpha: 0.1),
+                  fillColor: Colors.white.withOpacity( 0.1),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                     borderSide: BorderSide.none,
@@ -627,9 +627,9 @@ class _VisionBoardScreenState extends State<VisionBoardScreen> {
                 style: const TextStyle(color: Colors.white),
                 decoration: InputDecoration(
                   labelText: 'Category',
-                  labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.7)),
+                  labelStyle: TextStyle(color: Colors.white.withOpacity( 0.7)),
                   filled: true,
-                  fillColor: Colors.white.withValues(alpha: 0.1),
+                  fillColor: Colors.white.withOpacity( 0.1),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                     borderSide: BorderSide.none,
@@ -652,7 +652,7 @@ class _VisionBoardScreenState extends State<VisionBoardScreen> {
               onPressed: () => Navigator.pop(context),
               child: Text(
                 'Cancel',
-                style: TextStyle(color: Colors.white.withValues(alpha: 0.7)),
+                style: TextStyle(color: Colors.white.withOpacity( 0.7)),
               ),
             ),
             ElevatedButton(
@@ -704,9 +704,9 @@ class _VisionBoardScreenState extends State<VisionBoardScreen> {
                 style: const TextStyle(color: Colors.white),
                 decoration: InputDecoration(
                   hintText: 'What do you want to achieve?',
-                  hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.5)),
+                  hintStyle: TextStyle(color: Colors.white.withOpacity( 0.5)),
                   filled: true,
-                  fillColor: Colors.white.withValues(alpha: 0.1),
+                  fillColor: Colors.white.withOpacity( 0.1),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                     borderSide: BorderSide.none,
@@ -720,9 +720,9 @@ class _VisionBoardScreenState extends State<VisionBoardScreen> {
                 style: const TextStyle(color: Colors.white),
                 decoration: InputDecoration(
                   labelText: 'Category',
-                  labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.7)),
+                  labelStyle: TextStyle(color: Colors.white.withOpacity( 0.7)),
                   filled: true,
-                  fillColor: Colors.white.withValues(alpha: 0.1),
+                  fillColor: Colors.white.withOpacity( 0.1),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                     borderSide: BorderSide.none,
@@ -745,7 +745,7 @@ class _VisionBoardScreenState extends State<VisionBoardScreen> {
               onPressed: () => Navigator.pop(context),
               child: Text(
                 'Cancel',
-                style: TextStyle(color: Colors.white.withValues(alpha: 0.7)),
+                style: TextStyle(color: Colors.white.withOpacity( 0.7)),
               ),
             ),
             ElevatedButton(
@@ -809,9 +809,9 @@ class _VisionBoardScreenState extends State<VisionBoardScreen> {
                 style: const TextStyle(color: Colors.white),
                 decoration: InputDecoration(
                   hintText: 'Add a title or caption...',
-                  hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.5)),
+                  hintStyle: TextStyle(color: Colors.white.withOpacity( 0.5)),
                   filled: true,
-                  fillColor: Colors.white.withValues(alpha: 0.1),
+                  fillColor: Colors.white.withOpacity( 0.1),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                     borderSide: BorderSide.none,
@@ -825,9 +825,9 @@ class _VisionBoardScreenState extends State<VisionBoardScreen> {
                 style: const TextStyle(color: Colors.white),
                 decoration: InputDecoration(
                   labelText: 'Category',
-                  labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.7)),
+                  labelStyle: TextStyle(color: Colors.white.withOpacity( 0.7)),
                   filled: true,
-                  fillColor: Colors.white.withValues(alpha: 0.1),
+                  fillColor: Colors.white.withOpacity( 0.1),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                     borderSide: BorderSide.none,
@@ -850,7 +850,7 @@ class _VisionBoardScreenState extends State<VisionBoardScreen> {
               onPressed: () => Navigator.pop(context),
               child: Text(
                 'Cancel',
-                style: TextStyle(color: Colors.white.withValues(alpha: 0.7)),
+                style: TextStyle(color: Colors.white.withOpacity( 0.7)),
               ),
             ),
             ElevatedButton(
@@ -911,7 +911,7 @@ class _VisionBoardScreenState extends State<VisionBoardScreen> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                       decoration: BoxDecoration(
-                        color: (_categoryColors[item.category] ?? Colors.grey).withValues(alpha: 0.2),
+                        color: (_categoryColors[item.category] ?? Colors.grey).withOpacity( 0.2),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(

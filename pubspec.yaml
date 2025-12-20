@@ -1,4 +1,4 @@
-name: reflect_plan
+name: review_2025_plan_2026
 description: Review 2025 & Plan 2026 - Reflect on your memories and plan your future for the new year
 
 publish_to: 'none'
@@ -15,6 +15,7 @@ dependencies:
   hive: 2.2.3
   hive_flutter: 1.1.0
   path_provider: ^2.1.5
+  flutter_secure_storage: ^9.2.2  # Secure storage for sensitive data
   
   # State Management
   provider: 6.1.5+1
@@ -23,11 +24,19 @@ dependencies:
   fl_chart: 0.65.0
   percent_indicator: 4.2.3
   table_calendar: 3.0.9
+  shimmer: ^3.0.0  # Shimmer loading effects
+  lottie: ^3.1.2  # Lottie animations for empty states
+  cached_network_image: ^3.4.1  # Image caching
+  flutter_staggered_animations: ^1.1.1  # Staggered list animations
+  flutter_screenutil: ^5.9.3  # Responsive UI
   
   # Utilities
   intl: 0.18.1
   share_plus: 7.2.1
-  uuid: 4.2.1
+  uuid: ^4.4.2
+  url_launcher: ^6.3.0  # Open URLs
+  package_info_plus: ^8.0.2  # App version info
+  connectivity_plus: ^6.0.5  # Network connectivity check
   
   # Image/Media (Web compatible)
   image_picker: 1.0.4
@@ -35,6 +44,9 @@ dependencies:
   
   # Audio Player for music preview
   audioplayers: 5.2.1
+  
+  # Native Splash Screen
+  flutter_native_splash: ^2.4.1
   
   # File handling
   permission_handler: 11.1.0
@@ -47,11 +59,11 @@ dependencies:
   # Home Screen Widget
   home_widget: ^0.6.0
   
-  # Gallery Access for auto-loading 2025 photos/videos
+  # Gallery Access for auto-loading photos/videos
   photo_manager: 3.0.0
   
   # HTTP for downloading images
-  http: 0.13.6
+  http: ^1.2.2
   
   # Image processing for video creation
   image: ^4.1.3
@@ -62,7 +74,16 @@ dependencies:
   # Save to gallery
   gal: ^2.3.0
   
+  # Icons
   cupertino_icons: ^1.0.2
+  flutter_launcher_icons: ^0.14.1  # App icon generator
+  
+  # Data Export/Backup
+  archive: ^3.6.1  # ZIP file creation for backup
+  
+  # PDF Generation for reports
+  pdf: ^3.11.1
+  printing: ^5.13.2
 
 dev_dependencies:
   flutter_test:
@@ -70,6 +91,8 @@ dev_dependencies:
   flutter_lints: ^5.0.0
   hive_generator: 2.0.1
   build_runner: 2.4.7
+  integration_test:  # Integration testing
+    sdk: flutter
 
 flutter:
   uses-material-design: true
@@ -78,3 +101,14 @@ flutter:
     - assets/images/
     - assets/icons/
     - assets/audio/
+    - assets/lottie/  # Lottie animation files
+
+# Flutter Native Splash Configuration
+flutter_native_splash:
+  # Just use the splash image as full screen background
+  background_image: assets/images/Splash_Screen/img.png
+  
+  # Platform support
+  android: true
+  ios: true
+  web: false

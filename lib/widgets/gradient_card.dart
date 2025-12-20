@@ -36,7 +36,7 @@ class GradientCard extends StatelessWidget {
               width: 60,
               height: 60,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.9),
+                color: Colors.white.withOpacity( 0.9),
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Center(child: icon),
@@ -60,7 +60,7 @@ class GradientCard extends StatelessWidget {
                     subtitle,
                     style: TextStyle(
                       fontSize: 14,
-                      color: Colors.white.withValues(alpha: 0.9),
+                      color: Colors.white.withOpacity( 0.9),
                     ),
                   ),
                 ],
@@ -70,7 +70,7 @@ class GradientCard extends StatelessWidget {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.3),
+                color: Colors.white.withOpacity( 0.3),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: const Icon(
@@ -105,7 +105,7 @@ class StatsCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppTheme.statsCardBg.withValues(alpha: 0.4),
+        color: AppTheme.statsCardBg.withOpacity( 0.4),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -126,7 +126,7 @@ class StatsCard extends StatelessWidget {
             label,
             style: TextStyle(
               fontSize: 12,
-              color: Colors.white.withValues(alpha: 0.8),
+              color: Colors.white.withOpacity( 0.8),
             ),
           ),
         ],
@@ -156,10 +156,10 @@ class MenuCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.15),
+          color: Colors.white.withOpacity( 0.15),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: Colors.white.withValues(alpha: 0.2),
+            color: Colors.white.withOpacity( 0.2),
             width: 1,
           ),
         ),
@@ -170,7 +170,7 @@ class MenuCard extends StatelessWidget {
               width: 50,
               height: 50,
               decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.2),
+                color: color.withOpacity( 0.2),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(icon, color: color, size: 26),
